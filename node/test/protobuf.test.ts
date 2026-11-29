@@ -320,6 +320,51 @@ describe('protobuf', () => {
     }
   })
 
+  it('copies line extensions during canonicalization and preserves them with the official codec', () => {
+    const time = makeTimeRange({ start: 0, end: 1000 })
+    const content = { words: [], text: 'vocal' }
+    const expected = [{ Case: 'upper', case: '' }, { source: 'background' }, { cue: '' }] as const
+    const document = makeDocumentLyric({
+      timing: TimingLevel.LINE,
+      lines: [
+        makeDocumentLineNormal({
+          time,
+          content,
+          extra: { ...expected[0] },
+          backgrounds: [makeDocumentLineBackground({ time, content, extra: { ...expected[1] } })],
+        }),
+        makeDocumentLineInstrumental({ time, extra: { ...expected[2] } }),
+      ],
+    })
+    const enriched = makeEnrichedLyric({
+      timing: TimingLevel.LINE,
+      status: EnrichedLyricStatus.VALID,
+      lines: [
+        makeEnrichedLineNormal({
+          time,
+          content,
+          extra: { ...expected[0] },
+          backgrounds: [makeEnrichedLineBackground({ time, content, extra: { ...expected[1] } })],
+        }),
+        makeEnrichedLineInstrumental({ time, extra: { ...expected[2] } }),
+      ],
+    })
+    for (const [name, input, canonicalize, encode, decode] of [
+      ['lyric.document.Lyric', document, canonicalizeDocumentLyric, encodeDocumentLyric, decodeDocumentLyric],
+      ['lyric.enriched.Lyric', enriched, canonicalizeEnrichedLyric, encodeEnrichedLyric, decodeEnrichedLyric],
+    ] as const) {
+      const canonical = canonicalize(input as never)
+      for (const extra of [input.lines[0]!.extra, input.lines[0]!.backgrounds[0]!.extra, input.lines[1]!.extra]) {
+        extra.changed = 'input'
+      }
+      const schema = official(name)
+      const bytes = encode(canonical as never)
+      deepStrictEqual(bytes, toBinary(schema, create(schema, canonical as never)))
+      const decoded = decode(bytes)
+      deepStrictEqual([decoded.lines[0]!.extra, decoded.lines[0]!.backgrounds[0]!.extra, decoded.lines[1]!.extra], expected)
+    }
+  })
+
   for (const { name, encode, decode, build } of cases) {
     it(`writes the bytes the official library writes for ${name}`, () => {
       const schema = official(name)

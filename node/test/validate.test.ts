@@ -467,6 +467,33 @@ describe('validate', () => {
     }
   })
 
+  it('allows empty extension values and locates empty keys on all line kinds', () => {
+    const time = makeTimeRange({ start: 0, end: 1000 })
+    const content = { words: [], text: 'vocal' }
+    const cases: [Record<string, string>, string[]][] = [
+      [{ source: '' }, []],
+      [{ '': '' }, ['line.backgrounds[0].extra', 'line.extra', 'instrumental.extra']],
+    ]
+    for (const [extra, paths] of cases) {
+      const source = { time, content, extra }
+      const document = makeDocumentLineNormal({ ...source, backgrounds: [makeDocumentLineBackground(source)] })
+      const enriched = makeEnrichedLineNormal({ ...source, backgrounds: [makeEnrichedLineBackground(source)] })
+      const expected = paths.map((path) => ({ path, code: 'line.extra.key.empty' }))
+      for (const diagnostics of [
+        [
+          ...validateDocumentLine(document, 'line', TimingLevel.LINE),
+          ...validateDocumentLine(makeDocumentLineInstrumental({ time, extra }), 'instrumental', TimingLevel.LINE),
+        ],
+        [
+          ...validateEnrichedLine(enriched, 'line', TimingLevel.LINE),
+          ...validateEnrichedLine(makeEnrichedLineInstrumental({ time, extra }), 'instrumental', TimingLevel.LINE),
+        ],
+      ]) {
+        deepStrictEqual(diagnostics, expected)
+      }
+    }
+  })
+
   it('accepts new credit roles with optional source labels and preserves their meaning', () => {
     for (const role of [CreditRole.SONGWRITER, CreditRole.RECORDING_ENGINEER]) {
       for (const raw of [undefined, 'Source Role']) {

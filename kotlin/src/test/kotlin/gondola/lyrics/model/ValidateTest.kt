@@ -412,6 +412,35 @@ class ValidateTest {
     }
 
     @Test
+    fun rejectsEmptyLineExtensionKeysButAcceptsEmptyValues() {
+        val time = makeTimeRange(start = 0, end = 1000)
+        for ((extra, invalid) in listOf(mapOf("source" to "") to false, mapOf("" to "source") to true)) {
+            val document = makeDocumentLineNormal(content = makeDocumentLineContentText("lead"), extra = extra)
+            val enriched = makeEnrichedLineNormal(content = makeEnrichedLineContentText("lead"), extra = extra)
+            val lineExpected = if (invalid) listOf("line.extra" to "line.extra.key.empty") else emptyList()
+            for (diagnostics in listOf(
+                validateDocumentLine(document, "line"),
+                validateEnrichedLine(enriched, "line"),
+                validateDocumentLine(makeDocumentLineInstrumental(time = time, extra = extra), "line"),
+                validateEnrichedLine(makeEnrichedLineInstrumental(time = time, extra = extra), "line"),
+            )) {
+                assertEquals(lineExpected, diagnostics.asPairs())
+            }
+            val documentBackground = makeDocumentLineBackground(content = makeDocumentLineContentText("back"), extra = extra)
+            val enrichedBackground = makeEnrichedLineBackground(content = makeEnrichedLineContentText("back"), extra = extra)
+            val backgroundExpected = if (invalid) listOf("line.backgrounds[0].extra" to "line.extra.key.empty") else emptyList()
+            assertEquals(
+                backgroundExpected,
+                validateDocumentLine(document.copy(extra = emptyMap(), backgrounds = listOf(documentBackground)), "line").asPairs(),
+            )
+            assertEquals(
+                backgroundExpected,
+                validateEnrichedLine(enriched.copy(extra = emptyMap(), backgrounds = listOf(enrichedBackground)), "line").asPairs(),
+            )
+        }
+    }
+
+    @Test
     fun locatesAgentReferenceDiagnosticsThroughRenamedFieldsInBothLayers() {
         val time = makeTimeRange(start = 1000, end = 2000)
         val agents = listOf(makeAgent(id = "known", type = AgentType.AGENT_TYPE_PERSON))

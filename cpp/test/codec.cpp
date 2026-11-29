@@ -105,6 +105,38 @@ namespace gondola::lyrics::model::test {
 			preservesAlignmentFor<enriched::Lyric>(enriched::makeLineNormal, enriched::makeLineBackground, enriched::decode);
 		}
 
+		template <typename Lyric, typename MakeLine, typename MakeBackground, typename MakeInstrumental, typename Decode>
+		void preservesLineExtraFor(MakeLine makeLine, MakeBackground makeBackground, MakeInstrumental makeInstrumental, Decode decode) {
+			using Line = typename decltype(Lyric{}.lines)::value_type;
+			typename decltype(Line{}.content)::value_type content;
+			content.text    = "voice";
+			const auto time = common::makeTimeRange(1000, 2000);
+
+			const std::map<std::string, std::string> extra[] = {
+				{{"Source", "lead"}, {"source", ""}},
+				{{"Source", "background"}, {"source", ""}},
+				{{"Source", "instrumental"}, {"source", ""}},
+			};
+			auto       lyric      = lyricWithTiming<Lyric>(common::TimingLevel::kLine);
+			const auto background = makeBackground({}, time, {}, {}, content, {}, {}, extra[1]);
+			lyric.lines           = {
+				makeLine({}, time, {}, {}, {}, {background}, content, {}, {}, extra[0]),
+				makeInstrumental({}, common::makeTimeRange(2000, 3000), {}, extra[2]),
+			};
+			const auto bytes = encode(canonicalizeLyric(lyric));
+			expect(bytes.has_value(), "Lines with extra must encode");
+			const auto restored = decode(*bytes);
+			expect(restored && restored->lines.size() == 2 && restored->lines[0].backgrounds.size() == 1, "Lines with extra must survive");
+			expectEqual(restored->lines[0].extra, extra[0], "Lead extra must preserve case-sensitive keys and empty values");
+			expectEqual(restored->lines[0].backgrounds[0].extra, extra[1], "Background extra must remain independent of the lead");
+			expectEqual(restored->lines[1].extra, extra[2], "Instrumental extra must survive construction, normalization and encoding");
+		}
+
+		void preservesLineExtra() {
+			preservesLineExtraFor<document::Lyric>(document::makeLineNormal, document::makeLineBackground, document::makeLineInstrumental, document::decode);
+			preservesLineExtraFor<enriched::Lyric>(enriched::makeLineNormal, enriched::makeLineBackground, enriched::makeLineInstrumental, enriched::decode);
+		}
+
 		void preservesOptionalWireValues() {
 			// The content bytes are the presence sample shared with the Kotlin codec tests, wrapped in a document lyric.
 			const auto bytes   = fromHex("3a29100142250a090801120210002201610a0d0801120208051a0022016130000a07086322016130011200");
@@ -220,6 +252,7 @@ namespace gondola::lyrics::model::test {
 		return runCases({
 			{"round trips both model layers", roundTripsBothLayers},
 			{"preserves independent optional line and background alignment", preservesAlignment},
+			{"preserves independent extra on sung and instrumental lines", preservesLineExtra},
 			{"preserves wire presence and unknown enum values", preservesOptionalWireValues},
 			{"rejects malformed wire data", rejectsMalformedWireData},
 			{"rejects invalid UTF-8 and retains a leading BOM", rejectsInvalidUtf8AndRetainsBom},

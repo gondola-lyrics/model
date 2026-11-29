@@ -140,6 +140,38 @@ namespace gondola::lyrics::model::test {
 			alignmentDiagnosticsFor<enriched::Line>();
 		}
 
+		template <typename Line>
+		void lineExtraDiagnosticsFor() {
+			const auto time = common::makeTimeRange(1000, 2000);
+			auto       line = textLine<Line>("lead", time);
+			line.extra      = {{"source", ""}};
+			line.backgrounds.emplace_back();
+			line.backgrounds[0].time    = time;
+			line.backgrounds[0].content = line.content;
+			line.backgrounds[0].extra   = line.extra;
+			expectDiagnostics(validateLine(line, "line", common::TimingLevel::kLine), {});
+			line.extra[""]                = "source";
+			line.backgrounds[0].extra[""] = "";
+			expectDiagnostics(validateLine(line, "line", common::TimingLevel::kLine),
+				{
+					{"line.extra", "line.extra.key.empty"},
+					{"line.backgrounds[0].extra", "line.extra.key.empty"},
+				});
+
+			Line instrumental;
+			instrumental.type  = decltype(instrumental.type)::kInstrumental;
+			instrumental.time  = time;
+			instrumental.extra = {{"source", ""}};
+			expectDiagnostics(validateLine(instrumental, "line", common::TimingLevel::kLine), {});
+			instrumental.extra[""] = "";
+			expectDiagnostics(validateLine(instrumental, "line", common::TimingLevel::kLine), {{"line.extra", "line.extra.key.empty"}});
+		}
+
+		void lineExtraDiagnostics() {
+			lineExtraDiagnosticsFor<document::Line>();
+			lineExtraDiagnosticsFor<enriched::Line>();
+		}
+
 		template <typename Lyric>
 		void referencePathsFor() {
 			using Line     = typename decltype(Lyric{}.lines)::value_type;
@@ -332,6 +364,7 @@ namespace gondola::lyrics::model::test {
 			{"timing diagnostics allow only the last line to remain open", lineTiming},
 			{"forbidden fields stop local checks but retain global identity checks", forbiddenFields},
 			{"only explicit directions are forbidden on instrumental lines", alignmentDiagnostics},
+			{"line extra allows empty values and reports empty keys", lineExtraDiagnostics},
 			{"agent and background timing diagnostics locate their fields", referencePaths},
 			{"annotation variants compare language and scheme together", annotationVariants},
 			{"part identity remains exact and contiguous", partIdentity},
