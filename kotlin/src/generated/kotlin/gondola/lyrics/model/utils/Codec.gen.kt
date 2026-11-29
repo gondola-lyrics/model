@@ -6,6 +6,7 @@ package gondola.lyrics.model.utils
 
 import gondola.lyrics.model.common.Agent as CommonAgent
 import gondola.lyrics.model.common.AgentType as CommonAgentType
+import gondola.lyrics.model.common.Alignment as CommonAlignment
 import gondola.lyrics.model.common.CreditRole as CommonCreditRole
 import gondola.lyrics.model.common.Meta as CommonMeta
 import gondola.lyrics.model.common.MetaCredit as CommonMetaCredit
@@ -385,6 +386,10 @@ internal fun encodeDocumentLineBackground(w: WireWriter, src: DocumentLineBackgr
     }
     src.content?.let { w.message(42, ::encodeDocumentLineContent, it) }
     src.annotation?.let { w.message(50, ::encodeDocumentLineAnnotation, it) }
+    src.alignment?.let {
+        w.tag(56)
+        w.int32(it.value)
+    }
 }
 
 @JvmSynthetic
@@ -412,6 +417,10 @@ internal fun encodeDocumentLine(w: WireWriter, src: DocumentLine) {
     }
     src.content?.let { w.message(66, ::encodeDocumentLineContent, it) }
     src.annotation?.let { w.message(74, ::encodeDocumentLineAnnotation, it) }
+    src.alignment?.let {
+        w.tag(80)
+        w.int32(it.value)
+    }
 }
 
 @JvmSynthetic
@@ -617,6 +626,10 @@ internal fun encodeEnrichedLineBackground(w: WireWriter, src: EnrichedLineBackgr
     }
     src.content?.let { w.message(42, ::encodeEnrichedLineContent, it) }
     src.annotation?.let { w.message(50, ::encodeEnrichedLineAnnotation, it) }
+    src.alignment?.let {
+        w.tag(56)
+        w.int32(it.value)
+    }
 }
 
 @JvmSynthetic
@@ -644,6 +657,10 @@ internal fun encodeEnrichedLine(w: WireWriter, src: EnrichedLine) {
     }
     src.content?.let { w.message(66, ::encodeEnrichedLineContent, it) }
     src.annotation?.let { w.message(74, ::encodeEnrichedLineAnnotation, it) }
+    src.alignment?.let {
+        w.tag(80)
+        w.int32(it.value)
+    }
 }
 
 @JvmSynthetic
@@ -969,6 +986,7 @@ private class DocumentLineBackgroundState {
     val languages = ArrayList<String>()
     var content: DocumentLineContentState? = null
     var annotation: DocumentLineAnnotationState? = null
+    var alignment: CommonAlignment? = null
 
     fun finish(): DocumentLineBackground {
         return DocumentLineBackground(
@@ -978,6 +996,7 @@ private class DocumentLineBackgroundState {
             languages = languages,
             content = content?.finish(),
             annotation = annotation?.finish(),
+            alignment = alignment,
         )
     }
 }
@@ -992,6 +1011,7 @@ private class DocumentLineState {
     val backgrounds = ArrayList<DocumentLineBackgroundState>()
     var content: DocumentLineContentState? = null
     var annotation: DocumentLineAnnotationState? = null
+    var alignment: CommonAlignment? = null
 
     fun finish(): DocumentLine {
         return DocumentLine(
@@ -1004,6 +1024,7 @@ private class DocumentLineState {
             backgrounds = backgrounds.map { it.finish() },
             content = content?.finish(),
             annotation = annotation?.finish(),
+            alignment = alignment,
         )
     }
 }
@@ -1205,6 +1226,7 @@ private class EnrichedLineBackgroundState {
     val languages = ArrayList<String>()
     var content: EnrichedLineContentState? = null
     var annotation: EnrichedLineAnnotationState? = null
+    var alignment: CommonAlignment? = null
 
     fun finish(): EnrichedLineBackground {
         return EnrichedLineBackground(
@@ -1214,6 +1236,7 @@ private class EnrichedLineBackgroundState {
             languages = languages,
             content = content?.finish(),
             annotation = annotation?.finish(),
+            alignment = alignment,
         )
     }
 }
@@ -1228,6 +1251,7 @@ private class EnrichedLineState {
     val backgrounds = ArrayList<EnrichedLineBackgroundState>()
     var content: EnrichedLineContentState? = null
     var annotation: EnrichedLineAnnotationState? = null
+    var alignment: CommonAlignment? = null
 
     fun finish(): EnrichedLine {
         return EnrichedLine(
@@ -1240,6 +1264,7 @@ private class EnrichedLineState {
             backgrounds = backgrounds.map { it.finish() },
             content = content?.finish(),
             annotation = annotation?.finish(),
+            alignment = alignment,
         )
     }
 }
@@ -1841,6 +1866,8 @@ private fun mergeDocumentLineBackground(r: WireReader, state: DocumentLineBackgr
                 r.leave(end)
             }
 
+            56 -> state.alignment = CommonAlignment(r.int32())
+
             else -> r.skip()
         }
     }
@@ -1899,6 +1926,8 @@ private fun mergeDocumentLine(r: WireReader, state: DocumentLineState) {
                 mergeDocumentLineAnnotation(r, item)
                 r.leave(end)
             }
+
+            80 -> state.alignment = CommonAlignment(r.int32())
 
             else -> r.skip()
         }
@@ -2321,6 +2350,8 @@ private fun mergeEnrichedLineBackground(r: WireReader, state: EnrichedLineBackgr
                 r.leave(end)
             }
 
+            56 -> state.alignment = CommonAlignment(r.int32())
+
             else -> r.skip()
         }
     }
@@ -2379,6 +2410,8 @@ private fun mergeEnrichedLine(r: WireReader, state: EnrichedLineState) {
                 mergeEnrichedLineAnnotation(r, item)
                 r.leave(end)
             }
+
+            80 -> state.alignment = CommonAlignment(r.int32())
 
             else -> r.skip()
         }

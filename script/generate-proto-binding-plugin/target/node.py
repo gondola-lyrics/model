@@ -106,7 +106,7 @@ def render_model(proto_file: ProtoFile) -> tuple[str, str]:
     for message in proto_file.messages:
         out += f"{block(message.comment)}export type {message.name} = {{\n"
         for item in message.fields:
-            optional = item.shape in ("optional", "message")
+            optional = item.shape in ("optional", "optional-enum", "message")
             mark, suffix = ("?", " | undefined") if optional else ("", "")
             out += f"{block(item.comment, '  ')}  {camel(item.name)}{mark}: {field_type(item)}{suffix}\n"
         out += "}\n\n"
@@ -123,13 +123,13 @@ def render_index(model: Schema, package: str) -> tuple[str, str]:
 def render_encode(item: Field) -> str:
     name = f"v.{camel(item.name)}"
     tag = item.tag
-    writer = "int32" if item.shape == "enum" else item.scalar
+    writer = "int32" if item.shape in ("enum", "optional-enum") else item.scalar
     put = f"w.tag({tag})\n    w.{writer}"
     if item.shape == "scalar":
         return f"  if ({name} !== {ZEROS[item.scalar]}) {{\n    {put}({name})\n  }}\n"
     if item.shape == "enum":
         return f"  if ({name} !== 0) {{\n    {put}({name})\n  }}\n"
-    if item.shape == "optional":
+    if item.shape in ("optional", "optional-enum"):
         return f"  if ({name} !== undefined) {{\n    {put}({name})\n  }}\n"
     if item.shape == "message":
         encode = function_name("encode", item.ref)
@@ -147,7 +147,7 @@ def render_decode(item: Field) -> str:
     tag = item.tag
     if item.shape in ("scalar", "optional"):
         return f"      case {tag}:\n        {name} = r.{item.scalar}()\n        break\n"
-    if item.shape == "enum":
+    if item.shape in ("enum", "optional-enum"):
         return f"      case {tag}:\n        {name} = r.int32()\n        break\n"
     if item.shape == "list-scalar":
         return f"      case {tag}:\n        {name}.push(r.{item.scalar}())\n        break\n"
@@ -168,7 +168,8 @@ def render_decode(item: Field) -> str:
 
 def render_field_info(item: Field) -> str:
     message = f", message: {function_name('fields', item.ref)}" if item.shape in ("message", "list-message") else ""
-    return f"    {{ name: '{camel(item.name)}', shape: '{item.shape}'{message} }},\n"
+    shape = "optional" if item.shape == "optional-enum" else item.shape
+    return f"    {{ name: '{camel(item.name)}', shape: '{shape}'{message} }},\n"
 
 
 def render_detail(model: Schema) -> tuple[str, str]:
@@ -187,7 +188,7 @@ def render_detail(model: Schema) -> tuple[str, str]:
 
     for message in model.messages:
         type_name = f"{message.pkg}.{message.name}"
-        required = [item for item in message.fields if item.shape not in ("optional", "message")]
+        required = [item for item in message.fields if item.shape not in ("optional", "optional-enum", "message")]
         initial = ", ".join(f"{camel(item.name)}: {zero(item)}" for item in required)
         out += f"export const {function_name('fields', message)}: MessageFields<{type_name}> = {{\n  fields: [\n"
         out += "".join(render_field_info(item) for item in message.fields)

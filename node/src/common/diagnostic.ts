@@ -42,6 +42,7 @@ export enum DiagnosticCode {
   LineTimeEmpty = 'line.time.empty',
   LineBackgroundsUnordered = 'line.backgrounds.unordered',
   LineAgentIdsUnexpected = 'line.agent_ids.unexpected',
+  LineAlignmentUnexpected = 'line.alignment.unexpected',
   LineLanguagesUnexpected = 'line.languages.unexpected',
   LineLanguagesDuplicate = 'line.languages.duplicate',
   LineAnnotationUnexpected = 'line.annotation.unexpected',

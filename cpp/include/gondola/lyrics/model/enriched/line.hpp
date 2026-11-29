@@ -5,6 +5,7 @@
 #include <string_view>
 #include <vector>
 
+#include <gondola/lyrics/model/common/alignment.hpp>
 #include <gondola/lyrics/model/common/diagnostic.hpp>
 #include <gondola/lyrics/model/common/roman.hpp>
 #include <gondola/lyrics/model/generated/common/agent.gen.hpp>
@@ -59,7 +60,8 @@ namespace gondola::lyrics::model::enriched {
 		std::vector<std::string>              languages   = {},
 		std::vector<LineBackground>           backgrounds = {},
 		std::optional<LineContent>            content     = std::nullopt,
-		std::optional<LineAnnotation>         annotation  = std::nullopt);
+		std::optional<LineAnnotation>         annotation  = std::nullopt,
+		std::optional<common::Alignment>      alignment   = std::nullopt);
 
 	/**
 	 * Fixes the instrumental discriminator and leaves fields forbidden on instrumental lines unset.
@@ -74,7 +76,8 @@ namespace gondola::lyrics::model::enriched {
 		std::vector<std::string>                            agentIds   = {},
 		std::vector<std::string>                            languages  = {},
 		std::optional<LineContent>                          content    = std::nullopt,
-		std::optional<LineAnnotation>                       annotation = std::nullopt);
+		std::optional<LineAnnotation>                       annotation = std::nullopt,
+		std::optional<common::Alignment>                    alignment  = std::nullopt);
 
 	/**
 	 * Uses explicit whole-line text even when empty, otherwise joins source words.

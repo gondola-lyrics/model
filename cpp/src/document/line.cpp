@@ -15,6 +15,7 @@
 
 namespace gondola::lyrics::model::document {
 	namespace {
+		using common::Alignment;
 		using common::Diagnostic;
 		using common::DiagnosticCode;
 		using common::LineRomanView;
@@ -151,7 +152,8 @@ namespace gondola::lyrics::model::document {
 		std::vector<std::string>      languages,
 		std::vector<LineBackground>   backgrounds,
 		std::optional<LineContent>    content,
-		std::optional<LineAnnotation> annotation) {
+		std::optional<LineAnnotation> annotation,
+		std::optional<Alignment>      alignment) {
 		return {std::move(id),
 			LineType::kNormal,
 			time,
@@ -160,11 +162,12 @@ namespace gondola::lyrics::model::document {
 			std::move(languages),
 			std::move(backgrounds),
 			std::move(content),
-			std::move(annotation)};
+			std::move(annotation),
+			alignment};
 	}
 
 	Line makeLineInstrumental(std::string id, std::optional<TimeRange> time, std::optional<common::Part> part) {
-		return {std::move(id), LineType::kInstrumental, time, std::move(part), {}, {}, {}, std::nullopt, std::nullopt};
+		return {std::move(id), LineType::kInstrumental, time, std::move(part), {}, {}, {}, std::nullopt, std::nullopt, std::nullopt};
 	}
 
 	LineBackground makeLineBackground(std::string id,
@@ -172,8 +175,9 @@ namespace gondola::lyrics::model::document {
 		std::vector<std::string>              agentIds,
 		std::vector<std::string>              languages,
 		std::optional<LineContent>            content,
-		std::optional<LineAnnotation>         annotation) {
-		return {std::move(id), time, std::move(agentIds), std::move(languages), std::move(content), std::move(annotation)};
+		std::optional<LineAnnotation>         annotation,
+		std::optional<Alignment>              alignment) {
+		return {std::move(id), time, std::move(agentIds), std::move(languages), std::move(content), std::move(annotation), alignment};
 	}
 
 	std::string getLineContentText(const LineContent& content) {
@@ -407,6 +411,9 @@ namespace gondola::lyrics::model::document {
 		if (instrumental) {
 			if (!line.agent_ids.empty()) {
 				diagnostics.push_back({utils::childPath(path, "agentIds"), DiagnosticCode::kLineAgentIdsUnexpected});
+			}
+			if (line.alignment == Alignment::kLeft || line.alignment == Alignment::kCenter || line.alignment == Alignment::kRight) {
+				diagnostics.push_back({utils::childPath(path, "alignment"), DiagnosticCode::kLineAlignmentUnexpected});
 			}
 			if (!line.languages.empty()) {
 				diagnostics.push_back({utils::childPath(path, "languages"), DiagnosticCode::kLineLanguagesUnexpected});

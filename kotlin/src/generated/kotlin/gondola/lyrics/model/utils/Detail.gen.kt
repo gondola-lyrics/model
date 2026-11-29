@@ -6,6 +6,7 @@ package gondola.lyrics.model.utils
 
 import gondola.lyrics.model.common.Agent as CommonAgent
 import gondola.lyrics.model.common.AgentType as CommonAgentType
+import gondola.lyrics.model.common.Alignment as CommonAlignment
 import gondola.lyrics.model.common.CreditRole as CommonCreditRole
 import gondola.lyrics.model.common.Meta as CommonMeta
 import gondola.lyrics.model.common.MetaCredit as CommonMetaCredit
@@ -161,7 +162,8 @@ internal fun isDefault(message: Any): Boolean {
                 message.agentIds.isEmpty() &&
                 message.languages.isEmpty() &&
                 message.content == null &&
-                message.annotation == null
+                message.annotation == null &&
+                message.alignment == null
 
         is DocumentLine ->
             message.id == "" &&
@@ -172,7 +174,8 @@ internal fun isDefault(message: Any): Boolean {
                 message.languages.isEmpty() &&
                 message.backgrounds.isEmpty() &&
                 message.content == null &&
-                message.annotation == null
+                message.annotation == null &&
+                message.alignment == null
 
         is DocumentLyric ->
             message.version == "" &&
@@ -245,7 +248,8 @@ internal fun isDefault(message: Any): Boolean {
                 message.agentIds.isEmpty() &&
                 message.languages.isEmpty() &&
                 message.content == null &&
-                message.annotation == null
+                message.annotation == null &&
+                message.alignment == null
 
         is EnrichedLine ->
             message.id == "" &&
@@ -256,7 +260,8 @@ internal fun isDefault(message: Any): Boolean {
                 message.languages.isEmpty() &&
                 message.backgrounds.isEmpty() &&
                 message.content == null &&
-                message.annotation == null
+                message.annotation == null &&
+                message.alignment == null
 
         is EnrichedLyric ->
             message.status.value == 0 &&
@@ -407,6 +412,7 @@ internal fun visitFields(message: Any, visit: (String, FieldShape, Any?) -> Unit
             visit("languages", FieldShape.LIST_SCALAR, message.languages)
             visit("content", FieldShape.MESSAGE, message.content)
             visit("annotation", FieldShape.MESSAGE, message.annotation)
+            visit("alignment", FieldShape.OPTIONAL, message.alignment)
         }
 
         is DocumentLine -> {
@@ -419,6 +425,7 @@ internal fun visitFields(message: Any, visit: (String, FieldShape, Any?) -> Unit
             visit("backgrounds", FieldShape.LIST_MESSAGE, message.backgrounds)
             visit("content", FieldShape.MESSAGE, message.content)
             visit("annotation", FieldShape.MESSAGE, message.annotation)
+            visit("alignment", FieldShape.OPTIONAL, message.alignment)
         }
 
         is DocumentLyric -> {
@@ -510,6 +517,7 @@ internal fun visitFields(message: Any, visit: (String, FieldShape, Any?) -> Unit
             visit("languages", FieldShape.LIST_SCALAR, message.languages)
             visit("content", FieldShape.MESSAGE, message.content)
             visit("annotation", FieldShape.MESSAGE, message.annotation)
+            visit("alignment", FieldShape.OPTIONAL, message.alignment)
         }
 
         is EnrichedLine -> {
@@ -522,6 +530,7 @@ internal fun visitFields(message: Any, visit: (String, FieldShape, Any?) -> Unit
             visit("backgrounds", FieldShape.LIST_MESSAGE, message.backgrounds)
             visit("content", FieldShape.MESSAGE, message.content)
             visit("annotation", FieldShape.MESSAGE, message.annotation)
+            visit("alignment", FieldShape.OPTIONAL, message.alignment)
         }
 
         is EnrichedLyric -> {
@@ -691,6 +700,7 @@ internal fun readField(message: Any, name: String): Any? {
             "languages" -> message.languages
             "content" -> message.content
             "annotation" -> message.annotation
+            "alignment" -> message.alignment?.value
             else -> null
         }
 
@@ -704,6 +714,7 @@ internal fun readField(message: Any, name: String): Any? {
             "backgrounds" -> message.backgrounds
             "content" -> message.content
             "annotation" -> message.annotation
+            "alignment" -> message.alignment?.value
             else -> null
         }
 
@@ -809,6 +820,7 @@ internal fun readField(message: Any, name: String): Any? {
             "languages" -> message.languages
             "content" -> message.content
             "annotation" -> message.annotation
+            "alignment" -> message.alignment?.value
             else -> null
         }
 
@@ -822,6 +834,7 @@ internal fun readField(message: Any, name: String): Any? {
             "backgrounds" -> message.backgrounds
             "content" -> message.content
             "annotation" -> message.annotation
+            "alignment" -> message.alignment?.value
             else -> null
         }
 
@@ -852,6 +865,8 @@ internal fun isUnresolved(value: Any): Boolean {
         is CommonTimingLevel -> value.value != 1 && value.value != 2 && value.value != 3
 
         is CommonAgentType -> value.value != 1 && value.value != 2 && value.value != 3
+
+        is CommonAlignment -> value.value != 1 && value.value != 2 && value.value != 3
 
         is CommonCreditRole ->
             value.value != 1 && value.value != 2 && value.value != 3 && value.value != 4 && value.value != 5 && value.value != 6 &&

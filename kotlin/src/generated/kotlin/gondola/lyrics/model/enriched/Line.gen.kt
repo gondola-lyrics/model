@@ -2,6 +2,7 @@
 
 package gondola.lyrics.model.enriched
 
+import gondola.lyrics.model.common.Alignment
 import gondola.lyrics.model.common.Part
 import gondola.lyrics.model.common.TextToken
 import gondola.lyrics.model.common.TimeRange
@@ -158,6 +159,11 @@ public data class LineBackground(
      * A romanization's language and scheme key cannot also occur on its words.
      */
     val annotation: LineAnnotation? = null,
+    /**
+     * Unset and UNSPECIFIED both mean no alignment declaration.
+     * Alignment is independent of the parent line's alignment.
+     */
+    val alignment: Alignment? = null,
 )
 
 /**
@@ -203,4 +209,9 @@ public data class Line(
      * A romanization's language and scheme key cannot also occur on the line's words.
      */
     val annotation: LineAnnotation? = null,
+    /**
+     * Unset and UNSPECIFIED both mean no alignment declaration.
+     * Alignment is independent of performer identity and is unspecified on instrumental lines.
+     */
+    val alignment: Alignment? = null,
 )

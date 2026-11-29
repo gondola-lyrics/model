@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package lyric.common;
+
+option java_multiple_files = true;
+option java_outer_classname = "AlignmentProto";
+option java_package = "gondola.lyrics.model.common";
+
+// Horizontal alignment uses physical edges independently of text direction.
+enum Alignment {
+  // No alignment is declared; unrecognized values have the same meaning.
+  ALIGNMENT_UNSPECIFIED = 0;
+
+  // Content aligns with the physical left edge of its layout area.
+  ALIGNMENT_LEFT = 1;
+
+  // Content is centered horizontally within its layout area.
+  ALIGNMENT_CENTER = 2;
+
+  // Content aligns with the physical right edge of its layout area.
+  ALIGNMENT_RIGHT = 3;
+}

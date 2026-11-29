@@ -188,9 +188,10 @@ def build_field(
     if item.type == descriptor.TYPE_ENUM:
         if item.type_name not in enums:
             raise GenerateError(f"{where} refers to unknown enum {item.type_name}")
-        if repeated or item.proto3_optional:
+        if repeated:
             raise GenerateError(f"{where} has an unsupported enum form")
-        return Field(item.name, item.number, comment, "enum", ref=enums[item.type_name])
+        shape = "optional-enum" if item.proto3_optional else "enum"
+        return Field(item.name, item.number, comment, shape, ref=enums[item.type_name])
 
     if item.type not in SCALARS:
         raise GenerateError(f"{where} has unsupported type {item.type}")

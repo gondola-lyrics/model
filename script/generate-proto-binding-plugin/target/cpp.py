@@ -36,7 +36,7 @@ def render_includes(proto_file: ProtoFile) -> str:
                 standard.add("cstdint")
             if item.scalar == "string":
                 standard.add("string")
-            if item.shape in ("optional", "message"):
+            if item.shape in ("optional", "optional-enum", "message"):
                 standard.add("optional")
             if item.shape in ("list-scalar", "list-message"):
                 standard.add("vector")
@@ -81,7 +81,7 @@ def render_model(proto_file: ProtoFile, messages: list[Message]) -> tuple[str, s
             return "std::map<std::string, std::string>"
         if item.shape == "list-message":
             return f"std::vector<{ref(item.ref)}>"
-        if item.shape == "message":
+        if item.shape in ("optional-enum", "message"):
             return f"std::optional<{ref(item.ref)}>"
         return ref(item.ref)
 
@@ -138,6 +138,9 @@ def render_encode(item: Field) -> str:
     if item.shape == "enum":
         number = f"static_cast<std::int32_t>({name})"
         return checked(f"w.int32({tag}, {number})", "\t\t", f"{number} != 0")
+    if item.shape == "optional-enum":
+        number = f"static_cast<std::int32_t>(*{name})"
+        return checked(f"w.int32({tag}, {number})", "\t\t", f"{name}.has_value()")
     if item.shape in ("message", "list-message"):
         encode = function_name("encode", item.ref)
         if item.shape == "message":
@@ -166,6 +169,8 @@ def render_decode(item: Field) -> str:
         call = f"r.stringMapEntry({name})"
     elif item.shape == "enum":
         call = f"r.enumValue({name})"
+    elif item.shape == "optional-enum":
+        call = f"r.enumValue({name}.emplace())"
     elif item.shape in ("message", "list-message"):
         decode = function_name("decode", item.ref)
         target = f"{name}.emplace_back()" if item.shape == "list-message" else name

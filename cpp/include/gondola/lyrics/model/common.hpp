@@ -1,6 +1,7 @@
 #pragma once
 
 #include <gondola/lyrics/model/common/agent.hpp>
+#include <gondola/lyrics/model/common/alignment.hpp>
 #include <gondola/lyrics/model/common/diagnostic.hpp>
 #include <gondola/lyrics/model/common/language.hpp>
 #include <gondola/lyrics/model/common/meta.hpp>

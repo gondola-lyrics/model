@@ -43,7 +43,7 @@ def render_model(group: Package, module: str, version: str) -> tuple[str, str]:
             return "map[string]string"
         if item.shape == "list-message":
             return f"[]{ref(item.ref)}"
-        if item.shape == "message":
+        if item.shape in ("message", "optional-enum"):
             return f"*{ref(item.ref)}"
         return ref(item.ref)
 
@@ -73,6 +73,8 @@ def render_encode(item: Field) -> str:
         return f"\tif {check} {{\n\t\tw.tag({tag})\n\t\tw.{item.scalar}({name})\n\t}}\n"
     if item.shape == "enum":
         return f"\tif {name} != 0 {{\n\t\tw.tag({tag})\n\t\tw.int32(int32({name}))\n\t}}\n"
+    if item.shape == "optional-enum":
+        return f"\tif {name} != nil {{\n\t\tw.tag({tag})\n\t\tw.int32(int32(*{name}))\n\t}}\n"
     if item.shape == "optional":
         return f"\tif {name} != nil {{\n\t\tw.tag({tag})\n\t\tw.{item.scalar}(*{name})\n\t}}\n"
     if item.shape == "list-scalar":
@@ -92,6 +94,8 @@ def render_decode(item: Field) -> str:
         return out + f"\t\t\t{name} = r.{item.scalar}()\n"
     if item.shape == "enum":
         return out + f"\t\t\t{name} = {item.ref.pkg}.{item.ref.name}(r.int32())\n"
+    if item.shape == "optional-enum":
+        return out + f"\t\t\tvalue := {item.ref.pkg}.{item.ref.name}(r.int32())\n\t\t\t{name} = &value\n"
     if item.shape == "optional":
         return out + f"\t\t\tvalue := r.{item.scalar}()\n\t\t\t{name} = &value\n"
     if item.shape == "list-scalar":
@@ -109,7 +113,7 @@ def render_decode(item: Field) -> str:
 
 def render_codec(model: Schema, module: str) -> tuple[str, str]:
     used = {message.pkg for message in model.messages}
-    used |= {item.ref.pkg for message in model.messages for item in message.fields if item.shape == "enum"}
+    used |= {item.ref.pkg for message in model.messages for item in message.fields if item.shape in ("enum", "optional-enum")}
     out = f"// {HEADER}\n\npackage protobuf\n\n"
     out += render_imports(module, [group.name for group in model.packages if group.name in used])
     for message in model.messages:

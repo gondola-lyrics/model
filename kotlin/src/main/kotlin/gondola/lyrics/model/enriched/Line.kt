@@ -3,6 +3,7 @@
 package gondola.lyrics.model.enriched
 
 import gondola.lyrics.model.common.Agent
+import gondola.lyrics.model.common.Alignment
 import gondola.lyrics.model.common.Diagnostic
 import gondola.lyrics.model.common.DiagnosticCode
 import gondola.lyrics.model.common.LineRomanView
@@ -406,6 +407,7 @@ public fun makeEnrichedLineNormal(
     backgrounds: List<LineBackground> = emptyList(),
     content: LineContent? = null,
     annotation: LineAnnotation? = null,
+    alignment: Alignment? = null,
 ): Line {
     return Line(
         type = LineType.LINE_TYPE_NORMAL,
@@ -417,6 +419,7 @@ public fun makeEnrichedLineNormal(
         backgrounds = backgrounds,
         content = content,
         annotation = annotation,
+        alignment = alignment,
     )
 }
 
@@ -437,8 +440,17 @@ public fun makeEnrichedLineBackground(
     languages: List<String> = emptyList(),
     content: LineContent? = null,
     annotation: LineAnnotation? = null,
+    alignment: Alignment? = null,
 ): LineBackground {
-    return LineBackground(id = id, time = time, agentIds = agentIds, languages = languages, content = content, annotation = annotation)
+    return LineBackground(
+        id = id,
+        time = time,
+        agentIds = agentIds,
+        languages = languages,
+        content = content,
+        annotation = annotation,
+        alignment = alignment,
+    )
 }
 
 /**
@@ -531,6 +543,9 @@ public fun validateEnrichedLine(line: Line, path: String = "", timing: TimingLev
             }
             diagnostics += validateEnrichedLineBackground(background, backgroundPath, timing)
         }
+    }
+    if (instrumental && line.alignment != null && !isUnresolved(line.alignment)) {
+        diagnostics += Diagnostic(childPath(path, "alignment"), DiagnosticCode.LineAlignmentUnexpected)
     }
     return diagnostics
 }

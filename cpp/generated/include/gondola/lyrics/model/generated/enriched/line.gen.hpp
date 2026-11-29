@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include <gondola/lyrics/model/generated/common/alignment.gen.hpp>
 #include <gondola/lyrics/model/generated/common/part.gen.hpp>
 #include <gondola/lyrics/model/generated/common/text.gen.hpp>
 #include <gondola/lyrics/model/generated/common/time.gen.hpp>
@@ -127,10 +128,14 @@ namespace gondola::lyrics::model::enriched {
 		// Annotations apply to the background as a whole.
 		// A romanization's language and scheme key cannot also occur on its words.
 		std::optional<LineAnnotation> annotation;
+		// Unset and UNSPECIFIED both mean no alignment declaration.
+		// Alignment is independent of the parent line's alignment.
+		std::optional<common::Alignment> alignment;
 	};
 
 	inline bool operator==(const LineBackground& a, const LineBackground& b) {
-		return a.id == b.id && a.time == b.time && a.agent_ids == b.agent_ids && a.languages == b.languages && a.content == b.content && a.annotation == b.annotation;
+		return a.id == b.id && a.time == b.time && a.agent_ids == b.agent_ids && a.languages == b.languages && a.content == b.content && a.annotation == b.annotation &&
+			a.alignment == b.alignment;
 	}
 
 	inline bool operator!=(const LineBackground& a, const LineBackground& b) {
@@ -160,11 +165,14 @@ namespace gondola::lyrics::model::enriched {
 		// Annotations apply to the line as a whole and are absent on instrumental lines.
 		// A romanization's language and scheme key cannot also occur on the line's words.
 		std::optional<LineAnnotation> annotation;
+		// Unset and UNSPECIFIED both mean no alignment declaration.
+		// Alignment is independent of performer identity and is unspecified on instrumental lines.
+		std::optional<common::Alignment> alignment;
 	};
 
 	inline bool operator==(const Line& a, const Line& b) {
 		return a.id == b.id && a.type == b.type && a.time == b.time && a.part == b.part && a.agent_ids == b.agent_ids && a.languages == b.languages &&
-			a.backgrounds == b.backgrounds && a.content == b.content && a.annotation == b.annotation;
+			a.backgrounds == b.backgrounds && a.content == b.content && a.annotation == b.annotation && a.alignment == b.alignment;
 	}
 
 	inline bool operator!=(const Line& a, const Line& b) {

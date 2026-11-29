@@ -51,6 +51,8 @@ namespace gondola::lyrics::model::common {
 			return "language.usage.tag.empty";
 		case DiagnosticCode::kLineAgentIdsUnexpected:
 			return "line.agent_ids.unexpected";
+		case DiagnosticCode::kLineAlignmentUnexpected:
+			return "line.alignment.unexpected";
 		case DiagnosticCode::kLineAnnotationRomanContentAmbiguous:
 			return "line.annotation.roman.content.ambiguous";
 		case DiagnosticCode::kLineAnnotationRomanContentMissing:

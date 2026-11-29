@@ -32,6 +32,7 @@ namespace gondola::lyrics::model::common {
 		kTimeRangeStartOverflow,
 		kLanguageUsageTagEmpty,
 		kLineAgentIdsUnexpected,
+		kLineAlignmentUnexpected,
 		kLineAnnotationRomanContentAmbiguous,
 		kLineAnnotationRomanContentMissing,
 		kLineAnnotationRomanContentTextEmpty,

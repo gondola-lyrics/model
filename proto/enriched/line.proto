@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package lyric.enriched;
 
+import "common/alignment.proto";
 import "common/part.proto";
 import "common/text.proto";
 import "common/time.proto";
@@ -100,6 +101,10 @@ message LineBackground {
   // Annotations apply to the background as a whole.
   // A romanization's language and scheme key cannot also occur on its words.
   LineAnnotation annotation = 6;
+
+  // Unset and UNSPECIFIED both mean no alignment declaration.
+  // Alignment is independent of the parent line's alignment.
+  optional lyric.common.Alignment alignment = 7;
 }
 
 // A line represents sung content or an instrumental interval.
@@ -133,4 +138,8 @@ message Line {
   // Annotations apply to the line as a whole and are absent on instrumental lines.
   // A romanization's language and scheme key cannot also occur on the line's words.
   LineAnnotation annotation = 9;
+
+  // Unset and UNSPECIFIED both mean no alignment declaration.
+  // Alignment is independent of performer identity and is unspecified on instrumental lines.
+  optional lyric.common.Alignment alignment = 10;
 }

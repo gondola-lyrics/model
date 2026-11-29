@@ -854,6 +854,10 @@ export const encodeDocumentLineBackground = (w: WireWriter, v: document.LineBack
   if (v.annotation !== undefined) {
     w.message(50, encodeDocumentLineAnnotation, v.annotation)
   }
+  if (v.alignment !== undefined) {
+    w.tag(56)
+    w.int32(v.alignment)
+  }
 }
 
 export const decodeDocumentLineBackground = (r: WireReader, m: document.LineBackground): void => {
@@ -889,6 +893,9 @@ export const decodeDocumentLineBackground = (r: WireReader, m: document.LineBack
         r.leave(end)
         break
       }
+      case 56:
+        m.alignment = r.int32()
+        break
       default:
         r.skip()
     }
@@ -926,6 +933,10 @@ export const encodeDocumentLine = (w: WireWriter, v: document.Line): void => {
   }
   if (v.annotation !== undefined) {
     w.message(74, encodeDocumentLineAnnotation, v.annotation)
+  }
+  if (v.alignment !== undefined) {
+    w.tag(80)
+    w.int32(v.alignment)
   }
 }
 
@@ -980,6 +991,9 @@ export const decodeDocumentLine = (r: WireReader, m: document.Line): void => {
         r.leave(end)
         break
       }
+      case 80:
+        m.alignment = r.int32()
+        break
       default:
         r.skip()
     }
@@ -1530,6 +1544,10 @@ export const encodeEnrichedLineBackground = (w: WireWriter, v: enriched.LineBack
   if (v.annotation !== undefined) {
     w.message(50, encodeEnrichedLineAnnotation, v.annotation)
   }
+  if (v.alignment !== undefined) {
+    w.tag(56)
+    w.int32(v.alignment)
+  }
 }
 
 export const decodeEnrichedLineBackground = (r: WireReader, m: enriched.LineBackground): void => {
@@ -1565,6 +1583,9 @@ export const decodeEnrichedLineBackground = (r: WireReader, m: enriched.LineBack
         r.leave(end)
         break
       }
+      case 56:
+        m.alignment = r.int32()
+        break
       default:
         r.skip()
     }
@@ -1602,6 +1623,10 @@ export const encodeEnrichedLine = (w: WireWriter, v: enriched.Line): void => {
   }
   if (v.annotation !== undefined) {
     w.message(74, encodeEnrichedLineAnnotation, v.annotation)
+  }
+  if (v.alignment !== undefined) {
+    w.tag(80)
+    w.int32(v.alignment)
   }
 }
 
@@ -1656,6 +1681,9 @@ export const decodeEnrichedLine = (r: WireReader, m: enriched.Line): void => {
         r.leave(end)
         break
       }
+      case 80:
+        m.alignment = r.int32()
+        break
       default:
         r.skip()
     }

@@ -4,6 +4,7 @@
 #include <utility>
 
 #include <gondola/lyrics/model/generated/common/agent.gen.hpp>
+#include <gondola/lyrics/model/generated/common/alignment.gen.hpp>
 #include <gondola/lyrics/model/generated/common/meta.gen.hpp>
 #include <gondola/lyrics/model/generated/common/part.gen.hpp>
 #include <gondola/lyrics/model/generated/common/text.gen.hpp>
@@ -974,6 +975,9 @@ namespace gondola::lyrics::model::utils::generated {
 		if (value.annotation && !w.message(50, *value.annotation, encodeDocumentLineAnnotation)) {
 			return false;
 		}
+		if (value.alignment.has_value() && !w.int32(56, static_cast<std::int32_t>(*value.alignment))) {
+			return false;
+		}
 		return true;
 	}
 
@@ -1020,6 +1024,11 @@ namespace gondola::lyrics::model::utils::generated {
 					return false;
 				}
 				break;
+			case 56:
+				if (!r.enumValue(value.alignment.emplace())) {
+					return false;
+				}
+				break;
 			default:
 				if (!r.skip(tag)) {
 					return false;
@@ -1061,6 +1070,9 @@ namespace gondola::lyrics::model::utils::generated {
 			return false;
 		}
 		if (value.annotation && !w.message(74, *value.annotation, encodeDocumentLineAnnotation)) {
+			return false;
+		}
+		if (value.alignment.has_value() && !w.int32(80, static_cast<std::int32_t>(*value.alignment))) {
 			return false;
 		}
 		return true;
@@ -1121,6 +1133,11 @@ namespace gondola::lyrics::model::utils::generated {
 				break;
 			case 74:
 				if (!r.message(value.annotation, decodeDocumentLineAnnotation)) {
+					return false;
+				}
+				break;
+			case 80:
+				if (!r.enumValue(value.alignment.emplace())) {
 					return false;
 				}
 				break;
@@ -1782,6 +1799,9 @@ namespace gondola::lyrics::model::utils::generated {
 		if (value.annotation && !w.message(50, *value.annotation, encodeEnrichedLineAnnotation)) {
 			return false;
 		}
+		if (value.alignment.has_value() && !w.int32(56, static_cast<std::int32_t>(*value.alignment))) {
+			return false;
+		}
 		return true;
 	}
 
@@ -1828,6 +1848,11 @@ namespace gondola::lyrics::model::utils::generated {
 					return false;
 				}
 				break;
+			case 56:
+				if (!r.enumValue(value.alignment.emplace())) {
+					return false;
+				}
+				break;
 			default:
 				if (!r.skip(tag)) {
 					return false;
@@ -1869,6 +1894,9 @@ namespace gondola::lyrics::model::utils::generated {
 			return false;
 		}
 		if (value.annotation && !w.message(74, *value.annotation, encodeEnrichedLineAnnotation)) {
+			return false;
+		}
+		if (value.alignment.has_value() && !w.int32(80, static_cast<std::int32_t>(*value.alignment))) {
 			return false;
 		}
 		return true;
@@ -1929,6 +1957,11 @@ namespace gondola::lyrics::model::utils::generated {
 				break;
 			case 74:
 				if (!r.message(value.annotation, decodeEnrichedLineAnnotation)) {
+					return false;
+				}
+				break;
+			case 80:
+				if (!r.enumValue(value.alignment.emplace())) {
 					return false;
 				}
 				break;

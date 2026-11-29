@@ -261,6 +261,7 @@ export const fieldsDocumentLineBackground: MessageFields<document.LineBackground
     { name: 'languages', shape: 'list-scalar' },
     { name: 'content', shape: 'message', message: fieldsDocumentLineContent },
     { name: 'annotation', shape: 'message', message: fieldsDocumentLineAnnotation },
+    { name: 'alignment', shape: 'optional' },
   ],
 }
 
@@ -279,6 +280,7 @@ export const fieldsDocumentLine: MessageFields<document.Line> = {
     { name: 'backgrounds', shape: 'list-message', message: fieldsDocumentLineBackground },
     { name: 'content', shape: 'message', message: fieldsDocumentLineContent },
     { name: 'annotation', shape: 'message', message: fieldsDocumentLineAnnotation },
+    { name: 'alignment', shape: 'optional' },
   ],
 }
 
@@ -454,6 +456,7 @@ export const fieldsEnrichedLineBackground: MessageFields<enriched.LineBackground
     { name: 'languages', shape: 'list-scalar' },
     { name: 'content', shape: 'message', message: fieldsEnrichedLineContent },
     { name: 'annotation', shape: 'message', message: fieldsEnrichedLineAnnotation },
+    { name: 'alignment', shape: 'optional' },
   ],
 }
 
@@ -472,6 +475,7 @@ export const fieldsEnrichedLine: MessageFields<enriched.Line> = {
     { name: 'backgrounds', shape: 'list-message', message: fieldsEnrichedLineBackground },
     { name: 'content', shape: 'message', message: fieldsEnrichedLineContent },
     { name: 'annotation', shape: 'message', message: fieldsEnrichedLineAnnotation },
+    { name: 'alignment', shape: 'optional' },
   ],
 }
 

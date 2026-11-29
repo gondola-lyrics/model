@@ -15,7 +15,7 @@ import type {
 
 import { DiagnosticCode, canonicalizeTextToken, validatePart, validateTextToken, validateTimeRange } from '@root/common'
 import { validateLanguageTag, validateLanguageTags } from '@root/common/tag'
-import { PartType, TimingLevel } from '@root/generated/common/index.gen'
+import { Alignment, PartType, TimingLevel } from '@root/generated/common/index.gen'
 import {
   fieldsCommonPart,
   fieldsCommonTextToken,
@@ -399,6 +399,7 @@ export const makeEnrichedLineNormal = (init?: Omit<MakeInit<Line>, 'type'>): Lin
     backgrounds: init?.backgrounds,
     content: init?.content,
     annotation: init?.annotation,
+    alignment: init?.alignment,
   })
 }
 
@@ -513,6 +514,9 @@ export const validateEnrichedLine = (line: Line, path = '', timing = TimingLevel
       }
       diagnostics.push(...validateEnrichedLineBackground(background, backgroundPath, timing))
     })
+  }
+  if (instrumental && line.alignment !== undefined && !isUnresolved(Alignment, line.alignment)) {
+    diagnostics.push({ path: childPath(path, 'alignment'), code: DiagnosticCode.LineAlignmentUnexpected })
   }
   return diagnostics
 }

@@ -60,7 +60,7 @@ def field_type(item: Field) -> str:
         return "Map<String, String>"
     if item.shape == "list-message":
         return f"List<{item.ref.name}>"
-    if item.shape == "message":
+    if item.shape in ("message", "optional-enum"):
         return f"{item.ref.name}?"
     return item.ref.name
 
@@ -130,6 +130,8 @@ def render_encode(item: Field) -> str:
         return f"    if ({check}) {{\n        w.tag({tag})\n        w.{item.scalar}({name})\n    }}\n"
     if item.shape == "enum":
         return f"    if ({name}.value != 0) {{\n        w.tag({tag})\n        w.int32({name}.value)\n    }}\n"
+    if item.shape == "optional-enum":
+        return f"    {name}?.let {{\n        w.tag({tag})\n        w.int32(it.value)\n    }}\n"
     if item.shape == "optional":
         return f"    {name}?.let {{\n        w.tag({tag})\n        w.{item.scalar}(it)\n    }}\n"
     if item.shape == "list-scalar":
@@ -150,6 +152,8 @@ def render_state_field(item: Field) -> str:
         return f"    var {name}: {SCALARS[item.scalar]}? = null\n"
     if item.shape == "enum":
         return f"    var {name}: {alias(item.ref)} = {alias(item.ref)}.{item.ref.zero.name}\n"
+    if item.shape == "optional-enum":
+        return f"    var {name}: {alias(item.ref)}? = null\n"
     if item.shape == "message":
         return f"    var {name}: {alias(item.ref)}State? = null\n"
     if item.shape == "map":
@@ -173,7 +177,7 @@ def render_case(item: Field) -> str:
     name = f"state.{camel(item.name)}"
     if item.shape in ("scalar", "optional"):
         return f"            {tag} -> {name} = r.{item.scalar}()\n"
-    if item.shape == "enum":
+    if item.shape in ("enum", "optional-enum"):
         return f"            {tag} -> {name} = {alias(item.ref)}(r.int32())\n"
     if item.shape == "list-scalar":
         return f"            {tag} -> {name}.add(r.{item.scalar}())\n"
@@ -228,7 +232,7 @@ def default_check(item: Field) -> str:
         return f"{name} == {ZEROS[item.scalar]}"
     if item.shape == "enum":
         return f"{name}.value == 0"
-    if item.shape in ("message", "optional"):
+    if item.shape in ("message", "optional", "optional-enum"):
         return f"{name} == null"
     return f"{name}.isEmpty()"
 
@@ -254,7 +258,7 @@ def render_detail(model: Schema, package: str) -> tuple[str, str]:
         out += f"        is {alias(message)} -> {{\n"
         for item in message.fields:
             name = camel(item.name)
-            shape = item.shape.replace("-", "_").upper()
+            shape = "OPTIONAL" if item.shape == "optional-enum" else item.shape.replace("-", "_").upper()
             out += f'            visit("{name}", FieldShape.{shape}, message.{name})\n'
         out += "        }\n"
     out += "    }\n}\n\n"
@@ -266,6 +270,8 @@ def render_detail(model: Schema, package: str) -> tuple[str, str]:
         for item in message.fields:
             name = camel(item.name)
             suffix = ".value" if item.shape == "enum" else ""
+            if item.shape == "optional-enum":
+                suffix = "?.value"
             out += f'            "{name}" -> message.{name}{suffix}\n'
         out += "            else -> null\n        }\n"
     out += "        else -> null\n    }\n}\n\n"
