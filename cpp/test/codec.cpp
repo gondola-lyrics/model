@@ -61,6 +61,50 @@ namespace gondola::lyrics::model::test {
 			expectEqual(enriched::decode(*enrichedBytes), std::optional{enriched}, "Enriched codec must preserve the nested sample");
 		}
 
+		template <typename Lyric, typename MakeLine, typename MakeBackground, typename Decode>
+		void preservesAlignmentFor(MakeLine makeLine, MakeBackground makeBackground, Decode decode) {
+			using Alignment = common::Alignment;
+			using Line      = typename decltype(Lyric{}.lines)::value_type;
+			typename decltype(Line{}.content)::value_type content;
+			content.text    = "voice";
+			const auto time = common::makeTimeRange(1000, 2000);
+
+			const std::pair<std::optional<Alignment>, std::optional<Alignment>> cases[] = {
+				{std::nullopt, Alignment::kUnspecified},
+				{Alignment::kUnspecified, std::nullopt},
+				{Alignment::kLeft, Alignment::kRight},
+				{Alignment::kCenter, Alignment::kLeft},
+				{Alignment::kRight, static_cast<Alignment>(99)},
+				{static_cast<Alignment>(99), Alignment::kCenter},
+			};
+			for (const auto& [alignment, backgroundAlignment] : cases) {
+				auto       lyric      = lyricWithTiming<Lyric>(common::TimingLevel::kLine);
+				const auto background = makeBackground({}, time, {}, {}, content, {}, backgroundAlignment);
+				lyric.lines           = {makeLine({}, time, {}, {}, {}, {background}, content, {}, alignment)};
+				const auto bytes      = encode(canonicalizeLyric(lyric));
+				expect(bytes.has_value(), "Aligned lines must encode");
+				const auto restored = decode(*bytes);
+				expect(restored && restored->lines.size() == 1 && restored->lines[0].backgrounds.size() == 1, "Aligned lines and backgrounds must survive");
+				expectEqual(restored->lines[0].alignment, alignment, "Line alignment must retain its source value and presence");
+				expectEqual(restored->lines[0].backgrounds[0].alignment, backgroundAlignment, "Background alignment must remain independent");
+			}
+
+			// Explicit zero alignment keeps these otherwise-default messages present.
+			const auto bytes   = fromHex(std::is_same_v<Lyric, document::Lyric> ? "3a063a0238005000" : "42063a0238005000");
+			const auto decoded = decode(bytes);
+			expect(decoded.has_value(), "Explicit zero alignment fixture must decode");
+			const auto canonical = canonicalizeLyric(*decoded);
+			expect(canonical.lines.size() == 1 && canonical.lines[0].backgrounds.size() == 1, "Explicit zero must prevent default-message removal");
+			expectEqual(canonical.lines[0].alignment, std::optional{Alignment::kUnspecified}, "Line alignment tag must retain explicit zero");
+			expectEqual(canonical.lines[0].backgrounds[0].alignment, std::optional{Alignment::kUnspecified}, "Background alignment tag must retain explicit zero");
+			expectEqual(encode(canonical), std::optional{bytes}, "Alignment must use the declared line and background field numbers");
+		}
+
+		void preservesAlignment() {
+			preservesAlignmentFor<document::Lyric>(document::makeLineNormal, document::makeLineBackground, document::decode);
+			preservesAlignmentFor<enriched::Lyric>(enriched::makeLineNormal, enriched::makeLineBackground, enriched::decode);
+		}
+
 		void preservesOptionalWireValues() {
 			// The content bytes are the presence sample shared with the Kotlin codec tests, wrapped in a document lyric.
 			const auto bytes   = fromHex("3a29100142250a090801120210002201610a0d0801120208051a0022016130000a07086322016130011200");
@@ -175,6 +219,7 @@ namespace gondola::lyrics::model::test {
 	int codecTests() {
 		return runCases({
 			{"round trips both model layers", roundTripsBothLayers},
+			{"preserves independent optional line and background alignment", preservesAlignment},
 			{"preserves wire presence and unknown enum values", preservesOptionalWireValues},
 			{"rejects malformed wire data", rejectsMalformedWireData},
 			{"rejects invalid UTF-8 and retains a leading BOM", rejectsInvalidUtf8AndRetainsBom},

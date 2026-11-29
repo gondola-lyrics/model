@@ -5,6 +5,7 @@ import { describe, it } from 'node:test'
 
 import {
   AgentType,
+  Alignment,
   CreditRole,
   EnrichedLyricStatus,
   PartType,
@@ -432,6 +433,38 @@ describe('validate', () => {
       validateEnrichedLyric(makeEnrichedLyric({ status: EnrichedLyricStatus.VALID, timing: TimingLevel.WORD, lines: [enrichedInstrumental] })),
       global,
     )
+  })
+
+  it('allows line alignment on vocals and treats absent or unresolved instrumental alignment alike', () => {
+    const time = makeTimeRange({ start: 0, end: 1000 })
+    const unexpected = [{ path: 'line.alignment', code: 'line.alignment.unexpected' }]
+    const alignments: [Alignment | undefined, { path: string; code: string }[]][] = [
+      [undefined, []],
+      [Alignment.UNSPECIFIED, []],
+      [99 as Alignment, []],
+      [Alignment.LEFT, unexpected],
+      [Alignment.CENTER, unexpected],
+      [Alignment.RIGHT, unexpected],
+    ]
+    for (const [alignment, expected] of alignments) {
+      const documentInstrumental = { ...makeDocumentLineInstrumental({ time }), alignment }
+      const enrichedInstrumental = { ...makeEnrichedLineInstrumental({ time }), alignment }
+      deepStrictEqual(validateDocumentLine(documentInstrumental, 'line', TimingLevel.LINE), expected)
+      deepStrictEqual(validateEnrichedLine(enrichedInstrumental, 'line', TimingLevel.LINE), expected)
+
+      const document = makeDocumentLineNormal({
+        alignment,
+        content: makeDocumentLineContentText('main'),
+        backgrounds: [makeDocumentLineBackground({ alignment, content: makeDocumentLineContentText('background') })],
+      })
+      const enriched = makeEnrichedLineNormal({
+        alignment,
+        content: makeEnrichedLineContentText('main'),
+        backgrounds: [makeEnrichedLineBackground({ alignment, content: makeEnrichedLineContentText('background') })],
+      })
+      deepStrictEqual(validateDocumentLine(document, 'line', TimingLevel.NONE), [])
+      deepStrictEqual(validateEnrichedLine(enriched, 'line', TimingLevel.NONE), [])
+    }
   })
 
   it('accepts new credit roles with optional source labels and preserves their meaning', () => {

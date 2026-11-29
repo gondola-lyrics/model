@@ -1,6 +1,7 @@
 package gondola.lyrics.model
 
 import gondola.lyrics.model.common.AgentType
+import gondola.lyrics.model.common.Alignment
 import gondola.lyrics.model.common.CreditRole
 import gondola.lyrics.model.common.Diagnostic
 import gondola.lyrics.model.common.Meta
@@ -363,6 +364,50 @@ class ValidateTest {
                 assertEquals(emptyList(), validateMetaCredit(credit))
                 assertEquals(credit, canonicalizeMetaCredit(credit))
             }
+        }
+    }
+
+    @Test
+    fun validatesAlignmentOnlyWhenExplicitlySetOnInstrumentalLines() {
+        val unexpected = listOf("line.alignment" to "line.alignment.unexpected")
+        val cases = listOf(
+            null to emptyList(),
+            Alignment.ALIGNMENT_UNSPECIFIED to emptyList(),
+            Alignment(99) to emptyList(),
+            Alignment.ALIGNMENT_LEFT to unexpected,
+            Alignment.ALIGNMENT_CENTER to unexpected,
+            Alignment.ALIGNMENT_RIGHT to unexpected,
+        )
+        val time = makeTimeRange(start = 0, end = 1000)
+        for ((alignment, expected) in cases) {
+            val document = makeDocumentLineInstrumental(time = time).copy(alignment = alignment)
+            val enriched = makeEnrichedLineInstrumental(time = time).copy(alignment = alignment)
+            assertEquals(expected, validateDocumentLine(document, "line", TimingLevel.TIMING_LEVEL_LINE).asPairs())
+            assertEquals(expected, validateEnrichedLine(enriched, "line", TimingLevel.TIMING_LEVEL_LINE).asPairs())
+            val documentBackground = makeDocumentLineBackground(alignment = alignment, content = makeDocumentLineContentText("back"))
+            val enrichedBackground = makeEnrichedLineBackground(alignment = alignment, content = makeEnrichedLineContentText("back"))
+            assertEquals(
+                emptyList(),
+                validateDocumentLine(
+                    makeDocumentLineNormal(
+                        alignment = alignment,
+                        content = makeDocumentLineContentText("lead"),
+                        backgrounds = listOf(documentBackground),
+                    ),
+                    timing = TimingLevel.TIMING_LEVEL_NONE,
+                ),
+            )
+            assertEquals(
+                emptyList(),
+                validateEnrichedLine(
+                    makeEnrichedLineNormal(
+                        alignment = alignment,
+                        content = makeEnrichedLineContentText("lead"),
+                        backgrounds = listOf(enrichedBackground),
+                    ),
+                    timing = TimingLevel.TIMING_LEVEL_NONE,
+                ),
+            )
         }
     }
 

@@ -101,6 +101,45 @@ namespace gondola::lyrics::model::test {
 			forbiddenFieldsFor<enriched::Lyric>();
 		}
 
+		template <typename Line>
+		void alignmentDiagnosticsFor() {
+			using Alignment = common::Alignment;
+			const auto time = common::makeTimeRange(1000, 2000);
+			auto       line = textLine<Line>("lead", time);
+			line.backgrounds.emplace_back();
+			line.backgrounds[0].time    = time;
+			line.backgrounds[0].content = line.content;
+			Line instrumental;
+			instrumental.type = decltype(instrumental.type)::kInstrumental;
+			instrumental.time = time;
+
+			const std::pair<std::optional<Alignment>, bool> cases[] = {
+				{std::nullopt, false},
+				{Alignment::kUnspecified, false},
+				{static_cast<Alignment>(99), false},
+				{Alignment::kLeft, true},
+				{Alignment::kCenter, true},
+				{Alignment::kRight, true},
+			};
+			for (const auto& [alignment, forbidden] : cases) {
+				line.alignment                = alignment;
+				line.backgrounds[0].alignment = alignment;
+				expectDiagnostics(validateLine(line, "line", common::TimingLevel::kLine), {});
+				instrumental.alignment = alignment;
+				const auto diagnostics = validateLine(instrumental, "line", common::TimingLevel::kLine);
+				if (forbidden) {
+					expectDiagnostics(diagnostics, {{"line.alignment", "line.alignment.unexpected"}});
+				} else {
+					expectDiagnostics(diagnostics, {});
+				}
+			}
+		}
+
+		void alignmentDiagnostics() {
+			alignmentDiagnosticsFor<document::Line>();
+			alignmentDiagnosticsFor<enriched::Line>();
+		}
+
 		template <typename Lyric>
 		void referencePathsFor() {
 			using Line     = typename decltype(Lyric{}.lines)::value_type;
@@ -292,6 +331,7 @@ namespace gondola::lyrics::model::test {
 			{"platform duplicates ignore only ASCII case", nonAsciiPlatformDuplicates},
 			{"timing diagnostics allow only the last line to remain open", lineTiming},
 			{"forbidden fields stop local checks but retain global identity checks", forbiddenFields},
+			{"only explicit directions are forbidden on instrumental lines", alignmentDiagnostics},
 			{"agent and background timing diagnostics locate their fields", referencePaths},
 			{"annotation variants compare language and scheme together", annotationVariants},
 			{"part identity remains exact and contiguous", partIdentity},

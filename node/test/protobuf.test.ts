@@ -15,11 +15,14 @@ import {
 import { createDocumentLineContent, createEnrichedWordEmphasis } from '@root/generated/detail.gen'
 import {
   AgentType,
+  Alignment,
   CreditRole,
   DocumentWordType,
   EnrichedLyricStatus,
   PartType,
   TimingLevel,
+  canonicalizeDocumentLyric,
+  canonicalizeEnrichedLyric,
   decodeDocumentLyric,
   decodeEnrichedLyric,
   encodeDocumentLyric,
@@ -260,6 +263,59 @@ describe('protobuf', () => {
         const bytes = toBinary(schema, create(schema, emphasis))
         deepStrictEqual(write(encodeEnrichedWordEmphasis, emphasis), bytes)
         deepStrictEqual(read(createEnrichedWordEmphasis, decodeEnrichedWordEmphasis, bytes), emphasis)
+      }
+    }
+  })
+
+  it('preserves independent optional line alignments through canonicalization and the official codec', () => {
+    const alignments: [Alignment | undefined, Alignment | undefined][] = [
+      [undefined, Alignment.UNSPECIFIED],
+      [Alignment.UNSPECIFIED, undefined],
+      [Alignment.LEFT, Alignment.RIGHT],
+      [Alignment.CENTER, Alignment.LEFT],
+      [Alignment.RIGHT, Alignment.CENTER],
+      [99 as Alignment, 99 as Alignment],
+    ]
+    for (const [alignment, backgroundAlignment] of alignments) {
+      const document = canonicalizeDocumentLyric(
+        makeDocumentLyric({
+          timing: TimingLevel.NONE,
+          lines: [
+            makeDocumentLineNormal({
+              alignment,
+              content: makeDocumentLineContentText('main'),
+              backgrounds: [makeDocumentLineBackground({ alignment: backgroundAlignment, content: makeDocumentLineContentText('background') })],
+            }),
+          ],
+        }),
+      )
+      const enriched = canonicalizeEnrichedLyric(
+        makeEnrichedLyric({
+          timing: TimingLevel.NONE,
+          status: EnrichedLyricStatus.VALID,
+          lines: [
+            makeEnrichedLineNormal({
+              alignment,
+              content: makeEnrichedLineContentText('main'),
+              backgrounds: [makeEnrichedLineBackground({ alignment: backgroundAlignment, content: makeEnrichedLineContentText('background') })],
+            }),
+          ],
+        }),
+      )
+      for (const { name, encode, decode, lyric } of [
+        { name: 'lyric.document.Lyric', encode: encodeDocumentLyric, decode: decodeDocumentLyric, lyric: document },
+        { name: 'lyric.enriched.Lyric', encode: encodeEnrichedLyric, decode: decodeEnrichedLyric, lyric: enriched },
+      ]) {
+        const schema = official(name)
+        const bytes = encode(lyric as never)
+        deepStrictEqual(bytes, toBinary(schema, create(schema, lyric as never)))
+        const line = decode(bytes).lines[0]!
+        const background = line.backgrounds[0]!
+        deepStrictEqual([line.alignment, background.alignment], [alignment, backgroundAlignment])
+        deepStrictEqual(
+          [Object.hasOwn(line, 'alignment'), Object.hasOwn(background, 'alignment')],
+          [alignment !== undefined, backgroundAlignment !== undefined],
+        )
       }
     }
   })
