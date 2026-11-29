@@ -978,6 +978,9 @@ namespace gondola::lyrics::model::utils::generated {
 		if (value.alignment.has_value() && !w.int32(56, static_cast<std::int32_t>(*value.alignment))) {
 			return false;
 		}
+		if (!w.stringMap(66, value.extra)) {
+			return false;
+		}
 		return true;
 	}
 
@@ -1029,6 +1032,11 @@ namespace gondola::lyrics::model::utils::generated {
 					return false;
 				}
 				break;
+			case 66:
+				if (!r.stringMapEntry(value.extra)) {
+					return false;
+				}
+				break;
 			default:
 				if (!r.skip(tag)) {
 					return false;
@@ -1073,6 +1081,9 @@ namespace gondola::lyrics::model::utils::generated {
 			return false;
 		}
 		if (value.alignment.has_value() && !w.int32(80, static_cast<std::int32_t>(*value.alignment))) {
+			return false;
+		}
+		if (!w.stringMap(90, value.extra)) {
 			return false;
 		}
 		return true;
@@ -1138,6 +1149,11 @@ namespace gondola::lyrics::model::utils::generated {
 				break;
 			case 80:
 				if (!r.enumValue(value.alignment.emplace())) {
+					return false;
+				}
+				break;
+			case 90:
+				if (!r.stringMapEntry(value.extra)) {
 					return false;
 				}
 				break;
@@ -1802,6 +1818,9 @@ namespace gondola::lyrics::model::utils::generated {
 		if (value.alignment.has_value() && !w.int32(56, static_cast<std::int32_t>(*value.alignment))) {
 			return false;
 		}
+		if (!w.stringMap(66, value.extra)) {
+			return false;
+		}
 		return true;
 	}
 
@@ -1853,6 +1872,11 @@ namespace gondola::lyrics::model::utils::generated {
 					return false;
 				}
 				break;
+			case 66:
+				if (!r.stringMapEntry(value.extra)) {
+					return false;
+				}
+				break;
 			default:
 				if (!r.skip(tag)) {
 					return false;
@@ -1897,6 +1921,9 @@ namespace gondola::lyrics::model::utils::generated {
 			return false;
 		}
 		if (value.alignment.has_value() && !w.int32(80, static_cast<std::int32_t>(*value.alignment))) {
+			return false;
+		}
+		if (!w.stringMap(90, value.extra)) {
 			return false;
 		}
 		return true;
@@ -1962,6 +1989,11 @@ namespace gondola::lyrics::model::utils::generated {
 				break;
 			case 80:
 				if (!r.enumValue(value.alignment.emplace())) {
+					return false;
+				}
+				break;
+			case 90:
+				if (!r.stringMapEntry(value.extra)) {
 					return false;
 				}
 				break;

@@ -400,16 +400,23 @@ export const makeEnrichedLineNormal = (init?: Omit<MakeInit<Line>, 'type'>): Lin
     content: init?.content,
     annotation: init?.annotation,
     alignment: init?.alignment,
+    extra: init?.extra,
   })
 }
 
 /**
- * Creates an instrumental line with only id, time, and part.
+ * Creates an instrumental line with only id, time, part, and extension attributes.
  *
  * A present part identifies a source declaration; an absent part identifies a derived interval.
  */
-export const makeEnrichedLineInstrumental = (init?: Pick<MakeInit<Line>, 'id' | 'time' | 'part'>): Line => {
-  return assignDefinedFields(createEnrichedLine(), { id: init?.id, time: init?.time, part: init?.part, type: LineType.INSTRUMENTAL })
+export const makeEnrichedLineInstrumental = (init?: Pick<MakeInit<Line>, 'id' | 'time' | 'part' | 'extra'>): Line => {
+  return assignDefinedFields(createEnrichedLine(), {
+    id: init?.id,
+    time: init?.time,
+    part: init?.part,
+    type: LineType.INSTRUMENTAL,
+    extra: init?.extra,
+  })
 }
 
 /**
@@ -420,7 +427,7 @@ export const makeEnrichedLineBackground = (init?: MakeInit<LineBackground>): Lin
 }
 
 /**
- * Checks the line kind, permitted fields, timing, annotations, and backgrounds.
+ * Checks the line kind, permitted fields, timing, annotations, backgrounds, and extension keys.
  *
  * Unresolved kinds may omit content; supplied timing determines the line's own requirements.
  * Paths are relative to this line unless its location is supplied.
@@ -518,11 +525,14 @@ export const validateEnrichedLine = (line: Line, path = '', timing = TimingLevel
   if (instrumental && line.alignment !== undefined && !isUnresolved(Alignment, line.alignment)) {
     diagnostics.push({ path: childPath(path, 'alignment'), code: DiagnosticCode.LineAlignmentUnexpected })
   }
+  if (Object.hasOwn(line.extra, '')) {
+    diagnostics.push({ path: childPath(path, 'extra'), code: DiagnosticCode.LineExtraKeyEmpty })
+  }
   return diagnostics
 }
 
 /**
- * Checks background content, timing, languages, and annotations.
+ * Checks background content, timing, languages, annotations, and extension keys.
  *
  * Parent containment and references are checked by the enclosing line and lyric.
  * Paths are relative to this background unless its location is supplied.
@@ -551,6 +561,9 @@ export const validateEnrichedLineBackground = (background: LineBackground, path 
     diagnostics.push(...validateEnrichedLineAnnotation(background.annotation, childPath(path, 'annotation')))
     diagnostics.push(...validateRomanPlacement(background.annotation, background.content, childPath(path, 'annotation')))
   }
+  if (Object.hasOwn(background.extra, '')) {
+    diagnostics.push({ path: childPath(path, 'extra'), code: DiagnosticCode.LineExtraKeyEmpty })
+  }
   return diagnostics
 }
 
@@ -562,7 +575,7 @@ export const orderEnrichedLineBackgrounds = (line: Line): Line => {
 }
 
 /**
- * Normalizes languages and annotations, removes empty references, and canonicalizes content.
+ * Normalizes languages and annotations, removes empty references, canonicalizes content, and copies extension attributes unchanged.
  */
 export const canonicalizeEnrichedLineBackground = (background: LineBackground): LineBackground => {
   return {
@@ -572,11 +585,12 @@ export const canonicalizeEnrichedLineBackground = (background: LineBackground): 
     languages: [...new Set(background.languages.map((tag) => lowercaseAscii(tag)).filter((tag) => tag !== ''))],
     content: canonicalizeField(fieldsEnrichedLineContent, background.content, canonicalizeEnrichedLineContent),
     annotation: canonicalizeField(fieldsEnrichedLineAnnotation, background.annotation, canonicalizeEnrichedLineAnnotation),
+    extra: { ...background.extra },
   }
 }
 
 /**
- * Canonicalizes line fields and orders backgrounds, dropping all-default submessages.
+ * Canonicalizes line fields and orders backgrounds, dropping all-default submessages and copying extension attributes unchanged.
  */
 export const canonicalizeEnrichedLine = (line: Line): Line => {
   return {
@@ -590,5 +604,6 @@ export const canonicalizeEnrichedLine = (line: Line): Line => {
     ),
     content: canonicalizeField(fieldsEnrichedLineContent, line.content, canonicalizeEnrichedLineContent),
     annotation: canonicalizeField(fieldsEnrichedLineAnnotation, line.annotation, canonicalizeEnrichedLineAnnotation),
+    extra: { ...line.extra },
   }
 }

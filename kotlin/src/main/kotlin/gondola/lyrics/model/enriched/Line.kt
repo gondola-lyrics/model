@@ -408,6 +408,7 @@ public fun makeEnrichedLineNormal(
     content: LineContent? = null,
     annotation: LineAnnotation? = null,
     alignment: Alignment? = null,
+    extra: Map<String, String> = emptyMap(),
 ): Line {
     return Line(
         type = LineType.LINE_TYPE_NORMAL,
@@ -420,14 +421,20 @@ public fun makeEnrichedLineNormal(
         content = content,
         annotation = annotation,
         alignment = alignment,
+        extra = extra,
     )
 }
 
 /**
- * Creates an instrumental line containing only its time range and optional id and part.
+ * Creates an instrumental line with a time range and optional id, part, and extension attributes.
  */
-public fun makeEnrichedLineInstrumental(id: String = "", time: TimeRange? = null, part: Part? = null): Line {
-    return Line(type = LineType.LINE_TYPE_INSTRUMENTAL, id = id, time = time, part = part)
+public fun makeEnrichedLineInstrumental(
+    id: String = "",
+    time: TimeRange? = null,
+    part: Part? = null,
+    extra: Map<String, String> = emptyMap(),
+): Line {
+    return Line(type = LineType.LINE_TYPE_INSTRUMENTAL, id = id, time = time, part = part, extra = extra)
 }
 
 /**
@@ -441,6 +448,7 @@ public fun makeEnrichedLineBackground(
     content: LineContent? = null,
     annotation: LineAnnotation? = null,
     alignment: Alignment? = null,
+    extra: Map<String, String> = emptyMap(),
 ): LineBackground {
     return LineBackground(
         id = id,
@@ -450,6 +458,7 @@ public fun makeEnrichedLineBackground(
         content = content,
         annotation = annotation,
         alignment = alignment,
+        extra = extra,
     )
 }
 
@@ -547,6 +556,9 @@ public fun validateEnrichedLine(line: Line, path: String = "", timing: TimingLev
     if (instrumental && line.alignment != null && !isUnresolved(line.alignment)) {
         diagnostics += Diagnostic(childPath(path, "alignment"), DiagnosticCode.LineAlignmentUnexpected)
     }
+    if (line.extra.containsKey("")) {
+        diagnostics += Diagnostic(childPath(path, "extra"), DiagnosticCode.LineExtraKeyEmpty)
+    }
     return diagnostics
 }
 
@@ -584,6 +596,9 @@ public fun validateEnrichedLineBackground(
         diagnostics += validateEnrichedLineAnnotation(background.annotation, childPath(path, "annotation"))
         diagnostics += validateRomanPlacement(background.annotation, background.content, childPath(path, "annotation"))
     }
+    if (background.extra.containsKey("")) {
+        diagnostics += Diagnostic(childPath(path, "extra"), DiagnosticCode.LineExtraKeyEmpty)
+    }
     return diagnostics
 }
 
@@ -603,6 +618,7 @@ public fun canonicalizeEnrichedLineBackground(background: LineBackground): LineB
         languages = background.languages.mapNotNull(::lowerNonEmptyTag).distinct(),
         content = canonicalizeField(background.content, ::canonicalizeEnrichedLineContent),
         annotation = canonicalizeField(background.annotation, ::canonicalizeEnrichedLineAnnotation),
+        extra = background.extra.toMap(),
     )
 }
 
@@ -617,6 +633,7 @@ public fun canonicalizeEnrichedLine(line: Line): Line {
         backgrounds = canonicalizeList(line.backgrounds, ::canonicalizeEnrichedLineBackground).sortedWith(byStartTime { it.time }),
         content = canonicalizeField(line.content, ::canonicalizeEnrichedLineContent),
         annotation = canonicalizeField(line.annotation, ::canonicalizeEnrichedLineAnnotation),
+        extra = line.extra.toMap(),
     )
 }
 

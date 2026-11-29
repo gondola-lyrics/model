@@ -145,15 +145,16 @@ namespace gondola::lyrics::model::document {
 		return {{}, std::move(text)};
 	}
 
-	Line makeLineNormal(std::string       id,
-		std::optional<TimeRange>      time,
-		std::optional<common::Part>   part,
-		std::vector<std::string>      agentIds,
-		std::vector<std::string>      languages,
-		std::vector<LineBackground>   backgrounds,
-		std::optional<LineContent>    content,
-		std::optional<LineAnnotation> annotation,
-		std::optional<Alignment>      alignment) {
+	Line makeLineNormal(std::string            id,
+		std::optional<TimeRange>           time,
+		std::optional<common::Part>        part,
+		std::vector<std::string>           agentIds,
+		std::vector<std::string>           languages,
+		std::vector<LineBackground>        backgrounds,
+		std::optional<LineContent>         content,
+		std::optional<LineAnnotation>      annotation,
+		std::optional<Alignment>           alignment,
+		std::map<std::string, std::string> extra) {
 		return {std::move(id),
 			LineType::kNormal,
 			time,
@@ -163,11 +164,12 @@ namespace gondola::lyrics::model::document {
 			std::move(backgrounds),
 			std::move(content),
 			std::move(annotation),
-			alignment};
+			alignment,
+			std::move(extra)};
 	}
 
-	Line makeLineInstrumental(std::string id, std::optional<TimeRange> time, std::optional<common::Part> part) {
-		return {std::move(id), LineType::kInstrumental, time, std::move(part), {}, {}, {}, std::nullopt, std::nullopt, std::nullopt};
+	Line makeLineInstrumental(std::string id, std::optional<TimeRange> time, std::optional<common::Part> part, std::map<std::string, std::string> extra) {
+		return {std::move(id), LineType::kInstrumental, time, std::move(part), {}, {}, {}, std::nullopt, std::nullopt, std::nullopt, std::move(extra)};
 	}
 
 	LineBackground makeLineBackground(std::string id,
@@ -176,8 +178,9 @@ namespace gondola::lyrics::model::document {
 		std::vector<std::string>              languages,
 		std::optional<LineContent>            content,
 		std::optional<LineAnnotation>         annotation,
-		std::optional<Alignment>              alignment) {
-		return {std::move(id), time, std::move(agentIds), std::move(languages), std::move(content), std::move(annotation), alignment};
+		std::optional<Alignment>              alignment,
+		std::map<std::string, std::string>    extra) {
+		return {std::move(id), time, std::move(agentIds), std::move(languages), std::move(content), std::move(annotation), alignment, std::move(extra)};
 	}
 
 	std::string getLineContentText(const LineContent& content) {
@@ -388,6 +391,9 @@ namespace gondola::lyrics::model::document {
 		std::vector<Diagnostic> diagnostics;
 		validateLineTime(background.time, path, timing, false, true, diagnostics);
 		validateSungFields(background, path, timing, true, diagnostics);
+		if (background.extra.find("") != background.extra.end()) {
+			diagnostics.push_back({utils::childPath(path, "extra"), DiagnosticCode::kLineExtraKeyEmpty});
+		}
 		return diagnostics;
 	}
 
@@ -407,6 +413,9 @@ namespace gondola::lyrics::model::document {
 			if (sung && line.part->type == common::PartType::kInterlude) {
 				diagnostics.push_back({utils::childPath(path, "part.type"), DiagnosticCode::kLinePartInterludeNotInstrumental});
 			}
+		}
+		if (line.extra.find("") != line.extra.end()) {
+			diagnostics.push_back({utils::childPath(path, "extra"), DiagnosticCode::kLineExtraKeyEmpty});
 		}
 		if (instrumental) {
 			if (!line.agent_ids.empty()) {

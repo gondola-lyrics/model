@@ -163,7 +163,8 @@ internal fun isDefault(message: Any): Boolean {
                 message.languages.isEmpty() &&
                 message.content == null &&
                 message.annotation == null &&
-                message.alignment == null
+                message.alignment == null &&
+                message.extra.isEmpty()
 
         is DocumentLine ->
             message.id == "" &&
@@ -175,7 +176,8 @@ internal fun isDefault(message: Any): Boolean {
                 message.backgrounds.isEmpty() &&
                 message.content == null &&
                 message.annotation == null &&
-                message.alignment == null
+                message.alignment == null &&
+                message.extra.isEmpty()
 
         is DocumentLyric ->
             message.version == "" &&
@@ -249,7 +251,8 @@ internal fun isDefault(message: Any): Boolean {
                 message.languages.isEmpty() &&
                 message.content == null &&
                 message.annotation == null &&
-                message.alignment == null
+                message.alignment == null &&
+                message.extra.isEmpty()
 
         is EnrichedLine ->
             message.id == "" &&
@@ -261,7 +264,8 @@ internal fun isDefault(message: Any): Boolean {
                 message.backgrounds.isEmpty() &&
                 message.content == null &&
                 message.annotation == null &&
-                message.alignment == null
+                message.alignment == null &&
+                message.extra.isEmpty()
 
         is EnrichedLyric ->
             message.status.value == 0 &&
@@ -413,6 +417,7 @@ internal fun visitFields(message: Any, visit: (String, FieldShape, Any?) -> Unit
             visit("content", FieldShape.MESSAGE, message.content)
             visit("annotation", FieldShape.MESSAGE, message.annotation)
             visit("alignment", FieldShape.OPTIONAL, message.alignment)
+            visit("extra", FieldShape.MAP, message.extra)
         }
 
         is DocumentLine -> {
@@ -426,6 +431,7 @@ internal fun visitFields(message: Any, visit: (String, FieldShape, Any?) -> Unit
             visit("content", FieldShape.MESSAGE, message.content)
             visit("annotation", FieldShape.MESSAGE, message.annotation)
             visit("alignment", FieldShape.OPTIONAL, message.alignment)
+            visit("extra", FieldShape.MAP, message.extra)
         }
 
         is DocumentLyric -> {
@@ -518,6 +524,7 @@ internal fun visitFields(message: Any, visit: (String, FieldShape, Any?) -> Unit
             visit("content", FieldShape.MESSAGE, message.content)
             visit("annotation", FieldShape.MESSAGE, message.annotation)
             visit("alignment", FieldShape.OPTIONAL, message.alignment)
+            visit("extra", FieldShape.MAP, message.extra)
         }
 
         is EnrichedLine -> {
@@ -531,6 +538,7 @@ internal fun visitFields(message: Any, visit: (String, FieldShape, Any?) -> Unit
             visit("content", FieldShape.MESSAGE, message.content)
             visit("annotation", FieldShape.MESSAGE, message.annotation)
             visit("alignment", FieldShape.OPTIONAL, message.alignment)
+            visit("extra", FieldShape.MAP, message.extra)
         }
 
         is EnrichedLyric -> {
@@ -701,6 +709,7 @@ internal fun readField(message: Any, name: String): Any? {
             "content" -> message.content
             "annotation" -> message.annotation
             "alignment" -> message.alignment?.value
+            "extra" -> message.extra
             else -> null
         }
 
@@ -715,6 +724,7 @@ internal fun readField(message: Any, name: String): Any? {
             "content" -> message.content
             "annotation" -> message.annotation
             "alignment" -> message.alignment?.value
+            "extra" -> message.extra
             else -> null
         }
 
@@ -821,6 +831,7 @@ internal fun readField(message: Any, name: String): Any? {
             "content" -> message.content
             "annotation" -> message.annotation
             "alignment" -> message.alignment?.value
+            "extra" -> message.extra
             else -> null
         }
 
@@ -835,6 +846,7 @@ internal fun readField(message: Any, name: String): Any? {
             "content" -> message.content
             "annotation" -> message.annotation
             "alignment" -> message.alignment?.value
+            "extra" -> message.extra
             else -> null
         }
 

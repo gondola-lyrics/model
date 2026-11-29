@@ -858,6 +858,7 @@ export const encodeDocumentLineBackground = (w: WireWriter, v: document.LineBack
     w.tag(56)
     w.int32(v.alignment)
   }
+  w.map(66, v.extra)
 }
 
 export const decodeDocumentLineBackground = (r: WireReader, m: document.LineBackground): void => {
@@ -895,6 +896,9 @@ export const decodeDocumentLineBackground = (r: WireReader, m: document.LineBack
       }
       case 56:
         m.alignment = r.int32()
+        break
+      case 66:
+        r.mapEntry(m.extra)
         break
       default:
         r.skip()
@@ -938,6 +942,7 @@ export const encodeDocumentLine = (w: WireWriter, v: document.Line): void => {
     w.tag(80)
     w.int32(v.alignment)
   }
+  w.map(90, v.extra)
 }
 
 export const decodeDocumentLine = (r: WireReader, m: document.Line): void => {
@@ -993,6 +998,9 @@ export const decodeDocumentLine = (r: WireReader, m: document.Line): void => {
       }
       case 80:
         m.alignment = r.int32()
+        break
+      case 90:
+        r.mapEntry(m.extra)
         break
       default:
         r.skip()
@@ -1548,6 +1556,7 @@ export const encodeEnrichedLineBackground = (w: WireWriter, v: enriched.LineBack
     w.tag(56)
     w.int32(v.alignment)
   }
+  w.map(66, v.extra)
 }
 
 export const decodeEnrichedLineBackground = (r: WireReader, m: enriched.LineBackground): void => {
@@ -1585,6 +1594,9 @@ export const decodeEnrichedLineBackground = (r: WireReader, m: enriched.LineBack
       }
       case 56:
         m.alignment = r.int32()
+        break
+      case 66:
+        r.mapEntry(m.extra)
         break
       default:
         r.skip()
@@ -1628,6 +1640,7 @@ export const encodeEnrichedLine = (w: WireWriter, v: enriched.Line): void => {
     w.tag(80)
     w.int32(v.alignment)
   }
+  w.map(90, v.extra)
 }
 
 export const decodeEnrichedLine = (r: WireReader, m: enriched.Line): void => {
@@ -1683,6 +1696,9 @@ export const decodeEnrichedLine = (r: WireReader, m: enriched.Line): void => {
       }
       case 80:
         m.alignment = r.int32()
+        break
+      case 90:
+        r.mapEntry(m.extra)
         break
       default:
         r.skip()

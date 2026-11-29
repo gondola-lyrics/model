@@ -40,7 +40,7 @@ public class LineType(@JvmField public val value: Int) {
         @JvmField public val LINE_TYPE_NORMAL: LineType = LineType(1)
 
         /**
-         * An instrumental interval carries only a non-empty time range and optional id and part.
+         * An instrumental interval carries only a non-empty time range and optional id, part, and extension attributes.
          * Its end is known, and it is valid only in timed lyrics.
          */
         @JvmField public val LINE_TYPE_INSTRUMENTAL: LineType = LineType(2)
@@ -165,6 +165,11 @@ public data class LineBackground(
      * Alignment is independent of the parent line's alignment.
      */
     val alignment: Alignment? = null,
+    /**
+     * Format-specific attributes preserve source values without replacing typed fields.
+     * Keys are non-empty and case-sensitive; values may be empty.
+     */
+    val extra: Map<String, String> = emptyMap(),
 )
 
 /**
@@ -216,4 +221,9 @@ public data class Line(
      * Alignment is independent of performer identity and is unspecified on instrumental lines.
      */
     val alignment: Alignment? = null,
+    /**
+     * Format-specific attributes preserve source values without replacing typed fields.
+     * Keys are non-empty and case-sensitive; values may be empty.
+     */
+    val extra: Map<String, String> = emptyMap(),
 )

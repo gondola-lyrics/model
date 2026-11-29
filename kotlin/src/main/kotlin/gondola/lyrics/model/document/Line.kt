@@ -408,6 +408,7 @@ public fun makeDocumentLineNormal(
     content: LineContent? = null,
     annotation: LineAnnotation? = null,
     alignment: Alignment? = null,
+    extra: Map<String, String> = emptyMap(),
 ): Line {
     return Line(
         type = LineType.LINE_TYPE_NORMAL,
@@ -420,14 +421,20 @@ public fun makeDocumentLineNormal(
         content = content,
         annotation = annotation,
         alignment = alignment,
+        extra = extra,
     )
 }
 
 /**
- * Creates an instrumental line containing only its time range and optional id and part.
+ * Creates an instrumental line with a time range and optional id, part, and extension attributes.
  */
-public fun makeDocumentLineInstrumental(id: String = "", time: TimeRange? = null, part: Part? = null): Line {
-    return Line(type = LineType.LINE_TYPE_INSTRUMENTAL, id = id, time = time, part = part)
+public fun makeDocumentLineInstrumental(
+    id: String = "",
+    time: TimeRange? = null,
+    part: Part? = null,
+    extra: Map<String, String> = emptyMap(),
+): Line {
+    return Line(type = LineType.LINE_TYPE_INSTRUMENTAL, id = id, time = time, part = part, extra = extra)
 }
 
 /**
@@ -441,6 +448,7 @@ public fun makeDocumentLineBackground(
     content: LineContent? = null,
     annotation: LineAnnotation? = null,
     alignment: Alignment? = null,
+    extra: Map<String, String> = emptyMap(),
 ): LineBackground {
     return LineBackground(
         id = id,
@@ -450,6 +458,7 @@ public fun makeDocumentLineBackground(
         content = content,
         annotation = annotation,
         alignment = alignment,
+        extra = extra,
     )
 }
 
@@ -547,6 +556,9 @@ public fun validateDocumentLine(line: Line, path: String = "", timing: TimingLev
     if (instrumental && line.alignment != null && !isUnresolved(line.alignment)) {
         diagnostics += Diagnostic(childPath(path, "alignment"), DiagnosticCode.LineAlignmentUnexpected)
     }
+    if (line.extra.containsKey("")) {
+        diagnostics += Diagnostic(childPath(path, "extra"), DiagnosticCode.LineExtraKeyEmpty)
+    }
     return diagnostics
 }
 
@@ -584,6 +596,9 @@ public fun validateDocumentLineBackground(
         diagnostics += validateDocumentLineAnnotation(background.annotation, childPath(path, "annotation"))
         diagnostics += validateRomanPlacement(background.annotation, background.content, childPath(path, "annotation"))
     }
+    if (background.extra.containsKey("")) {
+        diagnostics += Diagnostic(childPath(path, "extra"), DiagnosticCode.LineExtraKeyEmpty)
+    }
     return diagnostics
 }
 
@@ -603,6 +618,7 @@ public fun canonicalizeDocumentLineBackground(background: LineBackground): LineB
         languages = background.languages.mapNotNull(::lowerNonEmptyTag).distinct(),
         content = canonicalizeField(background.content, ::canonicalizeDocumentLineContent),
         annotation = canonicalizeField(background.annotation, ::canonicalizeDocumentLineAnnotation),
+        extra = background.extra.toMap(),
     )
 }
 
@@ -617,6 +633,7 @@ public fun canonicalizeDocumentLine(line: Line): Line {
         backgrounds = canonicalizeList(line.backgrounds, ::canonicalizeDocumentLineBackground).sortedWith(byStartTime { it.time }),
         content = canonicalizeField(line.content, ::canonicalizeDocumentLineContent),
         annotation = canonicalizeField(line.annotation, ::canonicalizeDocumentLineAnnotation),
+        extra = line.extra.toMap(),
     )
 }
 

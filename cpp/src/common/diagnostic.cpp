@@ -87,6 +87,8 @@ namespace gondola::lyrics::model::common {
 			return "line.content.text.empty";
 		case DiagnosticCode::kLineContentUnexpected:
 			return "line.content.unexpected";
+		case DiagnosticCode::kLineExtraKeyEmpty:
+			return "line.extra.key.empty";
 		case DiagnosticCode::kLineLanguagesDuplicate:
 			return "line.languages.duplicate";
 		case DiagnosticCode::kLineLanguagesUnexpected:

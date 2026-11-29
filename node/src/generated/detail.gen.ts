@@ -262,11 +262,12 @@ export const fieldsDocumentLineBackground: MessageFields<document.LineBackground
     { name: 'content', shape: 'message', message: fieldsDocumentLineContent },
     { name: 'annotation', shape: 'message', message: fieldsDocumentLineAnnotation },
     { name: 'alignment', shape: 'optional' },
+    { name: 'extra', shape: 'map' },
   ],
 }
 
 export const createDocumentLineBackground = (): document.LineBackground => {
-  return { id: '', agentIds: [], languages: [] }
+  return { id: '', agentIds: [], languages: [], extra: {} }
 }
 
 export const fieldsDocumentLine: MessageFields<document.Line> = {
@@ -281,11 +282,12 @@ export const fieldsDocumentLine: MessageFields<document.Line> = {
     { name: 'content', shape: 'message', message: fieldsDocumentLineContent },
     { name: 'annotation', shape: 'message', message: fieldsDocumentLineAnnotation },
     { name: 'alignment', shape: 'optional' },
+    { name: 'extra', shape: 'map' },
   ],
 }
 
 export const createDocumentLine = (): document.Line => {
-  return { id: '', type: 0, agentIds: [], languages: [], backgrounds: [] }
+  return { id: '', type: 0, agentIds: [], languages: [], backgrounds: [], extra: {} }
 }
 
 export const fieldsDocumentLyric: MessageFields<document.Lyric> = {
@@ -457,11 +459,12 @@ export const fieldsEnrichedLineBackground: MessageFields<enriched.LineBackground
     { name: 'content', shape: 'message', message: fieldsEnrichedLineContent },
     { name: 'annotation', shape: 'message', message: fieldsEnrichedLineAnnotation },
     { name: 'alignment', shape: 'optional' },
+    { name: 'extra', shape: 'map' },
   ],
 }
 
 export const createEnrichedLineBackground = (): enriched.LineBackground => {
-  return { id: '', agentIds: [], languages: [] }
+  return { id: '', agentIds: [], languages: [], extra: {} }
 }
 
 export const fieldsEnrichedLine: MessageFields<enriched.Line> = {
@@ -476,11 +479,12 @@ export const fieldsEnrichedLine: MessageFields<enriched.Line> = {
     { name: 'content', shape: 'message', message: fieldsEnrichedLineContent },
     { name: 'annotation', shape: 'message', message: fieldsEnrichedLineAnnotation },
     { name: 'alignment', shape: 'optional' },
+    { name: 'extra', shape: 'map' },
   ],
 }
 
 export const createEnrichedLine = (): enriched.Line => {
-  return { id: '', type: 0, agentIds: [], languages: [], backgrounds: [] }
+  return { id: '', type: 0, agentIds: [], languages: [], backgrounds: [], extra: {} }
 }
 
 export const fieldsEnrichedLyric: MessageFields<enriched.Lyric> = {

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -61,12 +62,16 @@ namespace gondola::lyrics::model::document {
 		std::vector<LineBackground>           backgrounds = {},
 		std::optional<LineContent>            content     = std::nullopt,
 		std::optional<LineAnnotation>         annotation  = std::nullopt,
-		std::optional<common::Alignment>      alignment   = std::nullopt);
+		std::optional<common::Alignment>      alignment   = std::nullopt,
+		std::map<std::string, std::string>    extra       = {});
 
 	/**
-	 * Fixes the instrumental discriminator and leaves fields forbidden on instrumental lines unset.
+	 * Preserves instrumental timing, identity, section, and extra while leaving sung fields unset.
 	 */
-	[[nodiscard]] Line makeLineInstrumental(std::string id = {}, std::optional<common::TimeRange> time = std::nullopt, std::optional<common::Part> part = std::nullopt);
+	[[nodiscard]] Line makeLineInstrumental(std::string id    = {},
+		std::optional<common::TimeRange>            time  = std::nullopt,
+		std::optional<common::Part>                 part  = std::nullopt,
+		std::map<std::string, std::string>          extra = {});
 
 	/**
 	 * Preserves background vocal fields without inferring timing from the owning line.
@@ -77,7 +82,8 @@ namespace gondola::lyrics::model::document {
 		std::vector<std::string>                            languages  = {},
 		std::optional<LineContent>                          content    = std::nullopt,
 		std::optional<LineAnnotation>                       annotation = std::nullopt,
-		std::optional<common::Alignment>                    alignment  = std::nullopt);
+		std::optional<common::Alignment>                    alignment  = std::nullopt,
+		std::map<std::string, std::string>                  extra      = {});
 
 	/**
 	 * Uses explicit whole-line text even when empty, otherwise joins source words.

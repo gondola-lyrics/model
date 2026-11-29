@@ -20,7 +20,7 @@ enum LineType {
   // A sung line carries word-segmented or whole-line content.
   LINE_TYPE_NORMAL = 1;
 
-  // An instrumental interval carries only a non-empty time range and optional id and part.
+  // An instrumental interval carries only a non-empty time range and optional id, part, and extension attributes.
   // Its end is known, and it is valid only in timed lyrics.
   LINE_TYPE_INSTRUMENTAL = 2;
 }
@@ -106,6 +106,10 @@ message LineBackground {
   // Unset and UNSPECIFIED both mean no alignment declaration.
   // Alignment is independent of the parent line's alignment.
   optional lyric.common.Alignment alignment = 7;
+
+  // Format-specific attributes preserve source values without replacing typed fields.
+  // Keys are non-empty and case-sensitive; values may be empty.
+  map<string, string> extra = 8;
 }
 
 // A line represents sung content or an instrumental interval.
@@ -144,4 +148,8 @@ message Line {
   // Unset and UNSPECIFIED both mean no alignment declaration.
   // Alignment is independent of performer identity and is unspecified on instrumental lines.
   optional lyric.common.Alignment alignment = 10;
+
+  // Format-specific attributes preserve source values without replacing typed fields.
+  // Keys are non-empty and case-sensitive; values may be empty.
+  map<string, string> extra = 11;
 }

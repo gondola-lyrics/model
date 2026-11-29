@@ -49,6 +49,7 @@ enum class DiagnosticCode(val value: String) {
     LineBackgroundsUnordered("line.backgrounds.unordered"),
     LineAgentIdsUnexpected("line.agent_ids.unexpected"),
     LineAlignmentUnexpected("line.alignment.unexpected"),
+    LineExtraKeyEmpty("line.extra.key.empty"),
     LineLanguagesUnexpected("line.languages.unexpected"),
     LineLanguagesDuplicate("line.languages.duplicate"),
     LineAnnotationUnexpected("line.annotation.unexpected"),

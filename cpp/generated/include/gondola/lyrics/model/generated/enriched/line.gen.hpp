@@ -2,6 +2,7 @@
 #pragma once
 
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -19,7 +20,7 @@ namespace gondola::lyrics::model::enriched {
 		kUnspecified = 0,
 		// A sung line carries word-segmented or whole-line content.
 		kNormal = 1,
-		// An instrumental interval carries only a non-empty time range and optional id and part.
+		// An instrumental interval carries only a non-empty time range and optional id, part, and extension attributes.
 		// Its end is known, and it is valid only in timed lyrics.
 		kInstrumental = 2,
 	};
@@ -131,11 +132,14 @@ namespace gondola::lyrics::model::enriched {
 		// Unset and UNSPECIFIED both mean no alignment declaration.
 		// Alignment is independent of the parent line's alignment.
 		std::optional<common::Alignment> alignment;
+		// Format-specific attributes preserve source values without replacing typed fields.
+		// Keys are non-empty and case-sensitive; values may be empty.
+		std::map<std::string, std::string> extra;
 	};
 
 	inline bool operator==(const LineBackground& a, const LineBackground& b) {
 		return a.id == b.id && a.time == b.time && a.agent_ids == b.agent_ids && a.languages == b.languages && a.content == b.content && a.annotation == b.annotation &&
-			a.alignment == b.alignment;
+			a.alignment == b.alignment && a.extra == b.extra;
 	}
 
 	inline bool operator!=(const LineBackground& a, const LineBackground& b) {
@@ -168,11 +172,14 @@ namespace gondola::lyrics::model::enriched {
 		// Unset and UNSPECIFIED both mean no alignment declaration.
 		// Alignment is independent of performer identity and is unspecified on instrumental lines.
 		std::optional<common::Alignment> alignment;
+		// Format-specific attributes preserve source values without replacing typed fields.
+		// Keys are non-empty and case-sensitive; values may be empty.
+		std::map<std::string, std::string> extra;
 	};
 
 	inline bool operator==(const Line& a, const Line& b) {
 		return a.id == b.id && a.type == b.type && a.time == b.time && a.part == b.part && a.agent_ids == b.agent_ids && a.languages == b.languages &&
-			a.backgrounds == b.backgrounds && a.content == b.content && a.annotation == b.annotation && a.alignment == b.alignment;
+			a.backgrounds == b.backgrounds && a.content == b.content && a.annotation == b.annotation && a.alignment == b.alignment && a.extra == b.extra;
 	}
 
 	inline bool operator!=(const Line& a, const Line& b) {

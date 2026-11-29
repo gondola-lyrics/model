@@ -79,8 +79,8 @@ namespace gondola::lyrics::model::test {
 			};
 			for (const auto& [alignment, backgroundAlignment] : cases) {
 				auto       lyric      = lyricWithTiming<Lyric>(common::TimingLevel::kLine);
-				const auto background = makeBackground({}, time, {}, {}, content, {}, backgroundAlignment);
-				lyric.lines           = {makeLine({}, time, {}, {}, {}, {background}, content, {}, alignment)};
+				const auto background = makeBackground({}, time, {}, {}, content, {}, backgroundAlignment, {});
+				lyric.lines           = {makeLine({}, time, {}, {}, {}, {background}, content, {}, alignment, {})};
 				const auto bytes      = encode(canonicalizeLyric(lyric));
 				expect(bytes.has_value(), "Aligned lines must encode");
 				const auto restored = decode(*bytes);

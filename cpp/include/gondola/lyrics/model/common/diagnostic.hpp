@@ -50,6 +50,7 @@ namespace gondola::lyrics::model::common {
 		kLineContentMissing,
 		kLineContentTextEmpty,
 		kLineContentUnexpected,
+		kLineExtraKeyEmpty,
 		kLineLanguagesDuplicate,
 		kLineLanguagesUnexpected,
 		kLinePartInterludeNotInstrumental,

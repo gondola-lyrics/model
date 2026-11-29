@@ -19,7 +19,7 @@ export enum LineType {
    */
   NORMAL = 1,
   /**
-   * An instrumental interval carries only a non-empty time range and optional id and part.
+   * An instrumental interval carries only a non-empty time range and optional id, part, and extension attributes.
    * Its end is known, and it is valid only in timed lyrics.
    */
   INSTRUMENTAL = 2,
@@ -142,6 +142,11 @@ export type LineBackground = {
    * Alignment is independent of the parent line's alignment.
    */
   alignment?: Alignment | undefined
+  /**
+   * Format-specific attributes preserve source values without replacing typed fields.
+   * Keys are non-empty and case-sensitive; values may be empty.
+   */
+  extra: Record<string, string>
 }
 
 /**
@@ -192,4 +197,9 @@ export type Line = {
    * Alignment is independent of performer identity and is unspecified on instrumental lines.
    */
   alignment?: Alignment | undefined
+  /**
+   * Format-specific attributes preserve source values without replacing typed fields.
+   * Keys are non-empty and case-sensitive; values may be empty.
+   */
+  extra: Record<string, string>
 }

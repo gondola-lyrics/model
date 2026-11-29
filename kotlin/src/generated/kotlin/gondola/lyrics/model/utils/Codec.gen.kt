@@ -390,6 +390,7 @@ internal fun encodeDocumentLineBackground(w: WireWriter, src: DocumentLineBackgr
         w.tag(56)
         w.int32(it.value)
     }
+    w.stringMap(66, src.extra)
 }
 
 @JvmSynthetic
@@ -421,6 +422,7 @@ internal fun encodeDocumentLine(w: WireWriter, src: DocumentLine) {
         w.tag(80)
         w.int32(it.value)
     }
+    w.stringMap(90, src.extra)
 }
 
 @JvmSynthetic
@@ -630,6 +632,7 @@ internal fun encodeEnrichedLineBackground(w: WireWriter, src: EnrichedLineBackgr
         w.tag(56)
         w.int32(it.value)
     }
+    w.stringMap(66, src.extra)
 }
 
 @JvmSynthetic
@@ -661,6 +664,7 @@ internal fun encodeEnrichedLine(w: WireWriter, src: EnrichedLine) {
         w.tag(80)
         w.int32(it.value)
     }
+    w.stringMap(90, src.extra)
 }
 
 @JvmSynthetic
@@ -987,6 +991,7 @@ private class DocumentLineBackgroundState {
     var content: DocumentLineContentState? = null
     var annotation: DocumentLineAnnotationState? = null
     var alignment: CommonAlignment? = null
+    val extra = LinkedHashMap<String, String>()
 
     fun finish(): DocumentLineBackground {
         return DocumentLineBackground(
@@ -997,6 +1002,7 @@ private class DocumentLineBackgroundState {
             content = content?.finish(),
             annotation = annotation?.finish(),
             alignment = alignment,
+            extra = extra,
         )
     }
 }
@@ -1012,6 +1018,7 @@ private class DocumentLineState {
     var content: DocumentLineContentState? = null
     var annotation: DocumentLineAnnotationState? = null
     var alignment: CommonAlignment? = null
+    val extra = LinkedHashMap<String, String>()
 
     fun finish(): DocumentLine {
         return DocumentLine(
@@ -1025,6 +1032,7 @@ private class DocumentLineState {
             content = content?.finish(),
             annotation = annotation?.finish(),
             alignment = alignment,
+            extra = extra,
         )
     }
 }
@@ -1227,6 +1235,7 @@ private class EnrichedLineBackgroundState {
     var content: EnrichedLineContentState? = null
     var annotation: EnrichedLineAnnotationState? = null
     var alignment: CommonAlignment? = null
+    val extra = LinkedHashMap<String, String>()
 
     fun finish(): EnrichedLineBackground {
         return EnrichedLineBackground(
@@ -1237,6 +1246,7 @@ private class EnrichedLineBackgroundState {
             content = content?.finish(),
             annotation = annotation?.finish(),
             alignment = alignment,
+            extra = extra,
         )
     }
 }
@@ -1252,6 +1262,7 @@ private class EnrichedLineState {
     var content: EnrichedLineContentState? = null
     var annotation: EnrichedLineAnnotationState? = null
     var alignment: CommonAlignment? = null
+    val extra = LinkedHashMap<String, String>()
 
     fun finish(): EnrichedLine {
         return EnrichedLine(
@@ -1265,6 +1276,7 @@ private class EnrichedLineState {
             content = content?.finish(),
             annotation = annotation?.finish(),
             alignment = alignment,
+            extra = extra,
         )
     }
 }
@@ -1868,6 +1880,8 @@ private fun mergeDocumentLineBackground(r: WireReader, state: DocumentLineBackgr
 
             56 -> state.alignment = CommonAlignment(r.int32())
 
+            66 -> r.mapEntry(state.extra)
+
             else -> r.skip()
         }
     }
@@ -1928,6 +1942,8 @@ private fun mergeDocumentLine(r: WireReader, state: DocumentLineState) {
             }
 
             80 -> state.alignment = CommonAlignment(r.int32())
+
+            90 -> r.mapEntry(state.extra)
 
             else -> r.skip()
         }
@@ -2352,6 +2368,8 @@ private fun mergeEnrichedLineBackground(r: WireReader, state: EnrichedLineBackgr
 
             56 -> state.alignment = CommonAlignment(r.int32())
 
+            66 -> r.mapEntry(state.extra)
+
             else -> r.skip()
         }
     }
@@ -2412,6 +2430,8 @@ private fun mergeEnrichedLine(r: WireReader, state: EnrichedLineState) {
             }
 
             80 -> state.alignment = CommonAlignment(r.int32())
+
+            90 -> r.mapEntry(state.extra)
 
             else -> r.skip()
         }
