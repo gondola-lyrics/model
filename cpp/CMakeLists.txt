@@ -50,10 +50,17 @@ if(GONDOLA_LYRICS_MODEL_BUILD_TESTS)
   enable_testing()
   add_executable(gondola_lyrics_model_tests
     test/main.cpp
-    test/codec.cpp
+    test/codec/index.cpp
+    test/codec/roundtrip.cpp
+    test/codec/wire.cpp
     test/common.cpp
     test/helpers.cpp
-    test/validate.cpp
+    test/validate/index.cpp
+    test/validate/metadata.cpp
+    test/validate/line.cpp
+    test/validate/annotation.cpp
+    test/validate/part.cpp
+    test/validate/enriched.cpp
     test/canonicalize.cpp
     test/order.cpp
     test/roman.cpp
