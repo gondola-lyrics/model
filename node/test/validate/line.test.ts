@@ -6,18 +6,46 @@ import {
   TimingLevel,
   makeDocumentLineBackground,
   makeDocumentLineContentText,
+  makeDocumentLineContentWords,
   makeDocumentLineInstrumental,
   makeDocumentLineNormal,
+  makeDocumentWordNormal,
   makeEnrichedLineBackground,
   makeEnrichedLineContentText,
+  makeEnrichedLineContentWords,
   makeEnrichedLineInstrumental,
   makeEnrichedLineNormal,
+  makeEnrichedWordNormal,
   makeTimeRange,
   validateDocumentLine,
   validateEnrichedLine,
 } from '@root/index'
 
 describe('validate', () => {
+  it('allows independent background ranges while requiring them to cover their own words', () => {
+    const parent = { time: { start: 1000, end: 2000 }, content: { words: [], text: 'lead' } }
+    for (const time of [{ start: 500, end: 1500 }, { start: 1500, end: 2500 }, { start: 3000, end: 4000 }, { start: 500 }]) {
+      const background = { time, content: { words: [], text: 'background' } }
+      const document = makeDocumentLineNormal({ ...parent, backgrounds: [makeDocumentLineBackground(background)] })
+      const enriched = makeEnrichedLineNormal({ ...parent, backgrounds: [makeEnrichedLineBackground(background)] })
+      deepStrictEqual(validateDocumentLine(document, 'line', TimingLevel.LINE), [])
+      deepStrictEqual(validateEnrichedLine(enriched, 'line', TimingLevel.LINE), [])
+    }
+    const time = { start: 3000, end: 3500 }
+    const word = { text: 'background', time: { start: 3000, end: 4000 } }
+    const document = makeDocumentLineNormal({
+      ...parent,
+      backgrounds: [makeDocumentLineBackground({ time, content: makeDocumentLineContentWords([makeDocumentWordNormal(word)]) })],
+    })
+    const enriched = makeEnrichedLineNormal({
+      ...parent,
+      backgrounds: [makeEnrichedLineBackground({ time, content: makeEnrichedLineContentWords([makeEnrichedWordNormal(word)]) })],
+    })
+    const expected = [{ path: 'line.backgrounds[0].content.words[0].time', code: 'line.word.time.uncovered' }]
+    deepStrictEqual(validateDocumentLine(document, 'line', TimingLevel.WORD), expected)
+    deepStrictEqual(validateEnrichedLine(enriched, 'line', TimingLevel.WORD), expected)
+  })
+
   it('allows line alignment on vocals and treats absent or unresolved instrumental alignment alike', () => {
     const time = makeTimeRange({ start: 0, end: 1000 })
     const unexpected = [{ path: 'line.alignment', code: 'line.alignment.unexpected' }]

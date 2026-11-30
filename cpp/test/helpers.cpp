@@ -96,6 +96,43 @@ namespace gondola::lyrics::model::test {
 				std::vector<const common::Agent*>{&agents[1], &agents[1]},
 				"Resolution must borrow the first non-empty matching agent in reference order");
 		}
+
+		template <typename Line>
+		void lineTimeFor() {
+			using Time = common::TimeRange;
+			struct Case {
+				std::optional<Time>              time;
+				std::vector<std::optional<Time>> backgrounds;
+				std::optional<Time>              expected;
+			};
+			const Case cases[] = {
+				{std::nullopt, {}, std::nullopt},
+				{std::nullopt, {std::nullopt}, std::nullopt},
+				{Time{1000, 2000}, {std::nullopt}, Time{1000, 2000}},
+				{std::nullopt, {std::nullopt, Time{500, 3000}}, Time{500, 3000}},
+				{Time{1000, 2000}, {Time{3000, 4000}, std::nullopt, Time{500, 700}}, Time{500, 4000}},
+				{Time{1000, std::nullopt}, {Time{500, 700}}, Time{500, std::nullopt}},
+				{Time{1000, 2000}, {Time{3000, std::nullopt}, Time{500, 700}}, Time{500, std::nullopt}},
+				{Time{900, 800}, {}, Time{900, 800}},
+			};
+			for (const auto& item : cases) {
+				Line line;
+				line.time = item.time;
+				for (const auto& time : item.backgrounds) {
+					line.backgrounds.emplace_back().time = time;
+				}
+				line.content.emplace().words.emplace_back().time     = Time{1, 9000};
+				line.annotation.emplace().romans.emplace_back().time = Time{0, 10000};
+				const auto original                                  = line;
+				expectEqual(getLineTime(line), item.expected, "Line time must aggregate only declared line and background ranges");
+				expectEqual(line, original, "Reading aggregate time must leave source ranges unchanged");
+			}
+		}
+
+		void lineTime() {
+			lineTimeFor<document::Line>();
+			lineTimeFor<enriched::Line>();
+		}
 	} // namespace
 
 	int helpersTests() {
@@ -104,6 +141,7 @@ namespace gondola::lyrics::model::test {
 			{"scheme selection limits both matching and fallback", schemePreference},
 			{"scheme selection preserves non-ASCII characters", nonAsciiSchemePreference},
 			{"language and agent resolution preserve source identity", resolveLanguagesAndAgents},
+			{"line time combines independent ranges without deriving missing timing", lineTime},
 		});
 	}
 } // namespace gondola::lyrics::model::test

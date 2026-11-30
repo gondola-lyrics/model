@@ -43,6 +43,9 @@ namespace gondola::lyrics::model::common {
 		kLineAnnotationRomanTokenTextEmpty,
 		kLineAnnotationTranslationsLanguageDuplicate,
 		kLineAnnotationUnexpected,
+		/**
+		 * Deprecated: background time ranges are independent of the parent line's range.
+		 */
 		kLineBackgroundsTimeUncovered,
 		kLineBackgroundsUnexpected,
 		kLineBackgroundsUnordered,

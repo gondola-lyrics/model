@@ -85,7 +85,7 @@ message LineBackground {
   // An empty id means unspecified; non-empty ids are unique across all lyric lines and backgrounds.
   string id = 1;
 
-  // The range contains every timed word and may start before the parent line, but cannot end after it.
+  // The range contains every timed word in this background and is independent of the parent line's range.
   // A missing end may be completed according to the source format's timing policy.
   lyric.common.TimeRange time = 2;
 
@@ -120,7 +120,8 @@ message Line {
   // The kind determines which fields may be present.
   LineType type = 2;
 
-  // The range contains every timed word and may extend beyond the word boundaries.
+  // The range contains every timed word in the main content and may extend beyond its word boundaries.
+  // Attached backgrounds retain independent ranges and do not change these bounds.
   // A missing end may be completed according to the source format's timing policy.
   lyric.common.TimeRange time = 3;
 

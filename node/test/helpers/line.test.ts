@@ -1,3 +1,5 @@
+import type { TimeRange } from '@root/index'
+
 import { deepStrictEqual } from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
@@ -6,12 +8,17 @@ import {
   deriveDocumentLineRomanViews,
   resolveEnrichedLineLanguages,
   deriveEnrichedLineRomanViews,
+  getDocumentLineTime,
+  getEnrichedLineTime,
   makeAgent,
+  makeDocumentLineBackground,
   makeDocumentLineContentWords,
+  makeDocumentLineNormal,
   makeDocumentWordAnnotation,
   makeDocumentWordAnnotationRoman,
   makeDocumentWordNormal,
   makeDocumentWordSpace,
+  makeEnrichedLineBackground,
   makeEnrichedLineContentWords,
   makeEnrichedLineNormal,
   makeEnrichedWordAnnotation,
@@ -22,6 +29,42 @@ import {
   makeText,
   resolveLineAgents,
 } from '@root/index'
+
+describe('line time', () => {
+  it('aggregates only declared line and background ranges without changing their values or order', () => {
+    const cases: [TimeRange | undefined, (TimeRange | undefined)[], TimeRange | undefined][] = [
+      [undefined, [undefined], undefined],
+      [{ start: 100, end: 200 }, [], { start: 100, end: 200 }],
+      [{ start: 200, end: 300 }, [{ start: 400, end: 500 }, undefined, { start: 100, end: 150 }], { start: 100, end: 500 }],
+      [undefined, [undefined, { start: 200, end: 300 }], { start: 200, end: 300 }],
+      [{ start: 200 }, [{ start: 400, end: 500 }], { start: 200, end: undefined }],
+      [{ start: 200, end: 300 }, [{ start: 100 }], { start: 100, end: undefined }],
+      [{ start: -10, end: -5 }, [], { start: -10, end: -5 }],
+    ]
+    for (const [time, backgrounds, expected] of cases) {
+      const word = { text: 'vocal', time: { start: 0, end: 10000 } }
+      const document = makeDocumentLineNormal({
+        time,
+        content: makeDocumentLineContentWords([makeDocumentWordNormal(word)]),
+        backgrounds: backgrounds.map((time) => makeDocumentLineBackground({ time })),
+      })
+      const enriched = makeEnrichedLineNormal({
+        time,
+        content: makeEnrichedLineContentWords([makeEnrichedWordNormal(word)]),
+        backgrounds: backgrounds.map((time) => makeEnrichedLineBackground({ time })),
+      })
+      const snapshot = structuredClone([document, enriched])
+      for (const result of [getDocumentLineTime(document), getEnrichedLineTime(enriched)]) {
+        deepStrictEqual(result, expected)
+        if (result) {
+          result.start = 9999
+          result.end = 9999
+        }
+      }
+      deepStrictEqual([document, enriched], snapshot)
+    }
+  })
+})
 
 describe('derive line languages', () => {
   // Returning the line's own array let a caller mutate the line through the result.

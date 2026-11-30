@@ -27,7 +27,6 @@ import gondola.lyrics.model.utils.findDefaultEntries
 import gondola.lyrics.model.utils.findDuplicateIndices
 import gondola.lyrics.model.utils.findUnorderedStartTimeIndices
 import gondola.lyrics.model.utils.getAnnotationVariantKey
-import gondola.lyrics.model.utils.getComparableTimeRangeEnd
 import gondola.lyrics.model.utils.isTimeRangeOrdered
 import gondola.lyrics.model.utils.isTimeRangeUncovered
 import gondola.lyrics.model.utils.isUnresolved
@@ -78,6 +77,29 @@ public fun validateEnrichedLineContent(
  */
 public fun getEnrichedLineContentText(content: LineContent?): String {
     return content?.text ?: getEnrichedWordsText(content?.words.orEmpty())
+}
+
+/**
+ * Returns a new range covering the line and its backgrounds without changing their stored times.
+ *
+ * Unset ranges do not contribute, and null means no range is present.
+ * Any unknown end keeps the result open; word and annotation ranges are not consulted.
+ */
+public fun getEnrichedLineTime(line: Line): TimeRange? {
+    var result = line.time?.copy()
+    for (background in line.backgrounds) {
+        val time = background.time ?: continue
+        val current = result
+        result = if (current == null) {
+            time.copy()
+        } else {
+            TimeRange(
+                start = minOf(current.start, time.start),
+                end = if (current.end == null || time.end == null) null else maxOf(current.end, time.end),
+            )
+        }
+    }
+    return result
 }
 
 /**
@@ -543,13 +565,6 @@ public fun validateEnrichedLine(line: Line, path: String = "", timing: TimingLev
         }
         line.backgrounds.forEachIndexed { index, background ->
             val backgroundPath = childPath(path, "backgrounds[$index]")
-            val backgroundTime = background.time
-            // Backgrounds may start earlier than their parent but must end within it.
-            if (isTimeRangeOrdered(time) && isTimeRangeOrdered(backgroundTime) &&
-                getComparableTimeRangeEnd(backgroundTime) > getComparableTimeRangeEnd(time)
-            ) {
-                diagnostics += Diagnostic(childPath(backgroundPath, "time"), DiagnosticCode.LineBackgroundsTimeUncovered)
-            }
             diagnostics += validateEnrichedLineBackground(background, backgroundPath, timing)
         }
     }
@@ -565,7 +580,7 @@ public fun validateEnrichedLine(line: Line, path: String = "", timing: TimingLev
 /**
  * Checks background content, languages, reference strings, annotations, and declared timing requirements.
  *
- * Paths are relative to the background; parent containment and global reference resolution need a containing line or lyric.
+ * Paths are relative to the background; global reference resolution needs a containing lyric.
  */
 public fun validateEnrichedLineBackground(
     background: LineBackground,

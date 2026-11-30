@@ -2,11 +2,18 @@ package gondola.lyrics.model.helpers
 
 import gondola.lyrics.model.common.AgentType
 import gondola.lyrics.model.common.LineRomanView
+import gondola.lyrics.model.common.TimeRange
 import gondola.lyrics.model.common.makeAgent
 import gondola.lyrics.model.common.makeText
 import gondola.lyrics.model.common.makeTextToken
+import gondola.lyrics.model.common.makeTimeRange
+import gondola.lyrics.model.document.getDocumentLineTime
+import gondola.lyrics.model.document.makeDocumentLineBackground
+import gondola.lyrics.model.document.makeDocumentLineNormal
 import gondola.lyrics.model.enriched.WordType
 import gondola.lyrics.model.enriched.deriveEnrichedLineRomanViews
+import gondola.lyrics.model.enriched.getEnrichedLineTime
+import gondola.lyrics.model.enriched.makeEnrichedLineBackground
 import gondola.lyrics.model.enriched.makeEnrichedLineContentWords
 import gondola.lyrics.model.enriched.makeEnrichedLineNormal
 import gondola.lyrics.model.enriched.makeEnrichedWordAnnotation
@@ -19,6 +26,38 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class LineHelpersTest {
+    @Test
+    fun combinesIndependentLineRangesWithoutFillingUnknownEnds() {
+        val cases = listOf(
+            Triple(
+                makeTimeRange(start = 1000, end = 2000),
+                listOf(null, makeTimeRange(start = 3000, end = 4000), makeTimeRange(start = 500, end = 750)),
+                makeTimeRange(start = 500, end = 4000),
+            ),
+            Triple(makeTimeRange(start = 0, end = 5000), listOf(makeTimeRange(start = 1000, end = 2000)), makeTimeRange(start = 0, end = 5000)),
+            Triple(makeTimeRange(start = 0, end = 0), emptyList(), makeTimeRange(start = 0, end = 0)),
+            Triple(null, listOf(null, makeTimeRange(start = 500, end = 750)), makeTimeRange(start = 500, end = 750)),
+            Triple<TimeRange?, List<TimeRange?>, TimeRange?>(null, listOf(null), null),
+            Triple(makeTimeRange(start = 1000), listOf(makeTimeRange(start = 500, end = 750)), makeTimeRange(start = 500)),
+            Triple(
+                makeTimeRange(start = 1000, end = 2000),
+                listOf(makeTimeRange(start = 3000), makeTimeRange(start = 500, end = 750)),
+                makeTimeRange(start = 500),
+            ),
+            Triple(null, listOf(makeTimeRange(), makeTimeRange(start = 2000, end = 3000)), makeTimeRange()),
+        )
+        for ((time, backgrounds, expected) in cases) {
+            val document = makeDocumentLineNormal(time = time, backgrounds = backgrounds.map { makeDocumentLineBackground(time = it) })
+            val enriched = makeEnrichedLineNormal(time = time, backgrounds = backgrounds.map { makeEnrichedLineBackground(time = it) })
+            assertEquals(expected, getDocumentLineTime(document))
+            assertEquals(expected, getEnrichedLineTime(enriched))
+            assertEquals(backgrounds, document.backgrounds.map { it.time })
+            assertEquals(backgrounds, enriched.backgrounds.map { it.time })
+        }
+        val content = makeEnrichedLineContentWords(listOf(makeEnrichedWordNormal(text = "word", time = makeTimeRange(start = 100, end = 200))))
+        assertEquals(null, getEnrichedLineTime(makeEnrichedLineNormal(content = content)))
+    }
+
     @Test
     fun derivesRomanViewsSeparatelyBySchemeInFirstAppearanceOrder() {
         val first = makeEnrichedWordAnnotation(

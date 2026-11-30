@@ -117,7 +117,7 @@ namespace gondola::lyrics::model::document {
 	struct LineBackground {
 		// An empty id means unspecified; non-empty ids are unique across all lyric lines and backgrounds.
 		std::string id;
-		// The range contains every timed word and may start before the parent line, but cannot end after it.
+		// The range contains every timed word in this background and is independent of the parent line's range.
 		// A missing end may be completed according to the source format's timing policy.
 		std::optional<common::TimeRange> time;
 		// These ids reference Lyric.agents, with the lead performer first.
@@ -153,7 +153,8 @@ namespace gondola::lyrics::model::document {
 		std::string id;
 		// The kind determines which fields may be present.
 		LineType type = LineType::kUnspecified;
-		// The range contains every timed word and may extend beyond the word boundaries.
+		// The range contains every timed word in the main content and may extend beyond its word boundaries.
+		// Attached backgrounds retain independent ranges and do not change these bounds.
 		// A missing end may be completed according to the source format's timing policy.
 		std::optional<common::TimeRange> time;
 		// Unset means no structural section information.

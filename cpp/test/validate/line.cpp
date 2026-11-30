@@ -160,15 +160,46 @@ namespace gondola::lyrics::model::test::validation {
 					{"lines[0].backgrounds[0].agentIds[0]", "lyric.line.agent.dangling"},
 				});
 			lyric.lines[0].backgrounds[0].time->end = 2500;
+			expectDiagnostics(validateLine(lyric.lines[0], "line", common::TimingLevel::kLine), {});
+			lyric.lines[0].backgrounds[0].time->end = 500;
 			expectDiagnostics(validateLine(lyric.lines[0], "line", common::TimingLevel::kLine),
 				{
-					{"line.backgrounds[0].time", "line.backgrounds.time.uncovered"},
+					{"line.backgrounds[0].time", "time.range.end.before_start"},
 				});
 		}
 
 		void referencePaths() {
 			referencePathsFor<document::Lyric>();
 			referencePathsFor<enriched::Lyric>();
+		}
+
+		template <typename Line>
+		void independentBackgroundTimeFor() {
+			auto line                               = textLine<Line>("lead", common::makeTimeRange(1000, 2000));
+			line.backgrounds.emplace_back().content = line.content;
+			auto& background                        = line.backgrounds[0];
+			for (const auto& time : {common::TimeRange{500, 800},
+				     common::TimeRange{500, 1500},
+				     common::TimeRange{1500, 2500},
+				     common::TimeRange{2500, 3000},
+				     common::TimeRange{1500, std::nullopt}}) {
+				background.time = time;
+				expectDiagnostics(validateLine(line, "line", common::TimingLevel::kLine), {});
+			}
+			background.time = common::makeTimeRange(2500, 3000);
+			background.content->text.reset();
+			auto& word = background.content->words.emplace_back();
+			word.type  = decltype(word.type)::kNormal;
+			word.text  = "voice";
+			word.time  = common::makeTimeRange(2500, 3000);
+			expectDiagnostics(validateLine(line, "line", common::TimingLevel::kWord), {});
+			word.time->end = 3500;
+			expectDiagnostics(validateLine(line, "line", common::TimingLevel::kWord), {{"line.backgrounds[0].content.words[0].time", "line.word.time.uncovered"}});
+		}
+
+		void independentBackgroundTime() {
+			independentBackgroundTimeFor<document::Line>();
+			independentBackgroundTimeFor<enriched::Line>();
 		}
 	} // namespace
 
@@ -179,6 +210,7 @@ namespace gondola::lyrics::model::test::validation {
 			{"only explicit directions are forbidden on instrumental lines", alignmentDiagnostics},
 			{"line extra allows empty values and reports empty keys", lineExtraDiagnostics},
 			{"agent and background timing diagnostics locate their fields", referencePaths},
+			{"background timing is independent while its words remain contained", independentBackgroundTime},
 		});
 	}
 } // namespace gondola::lyrics::model::test::validation

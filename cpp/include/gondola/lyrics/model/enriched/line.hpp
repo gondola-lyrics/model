@@ -86,6 +86,14 @@ namespace gondola::lyrics::model::enriched {
 		std::map<std::string, std::string>                  extra      = {});
 
 	/**
+	 * Returns a copy spanning the earliest start and latest end of the line and its backgrounds.
+	 *
+	 * Missing ranges are ignored; no ranges returns nullopt, and any open range leaves the result open.
+	 * Only declared line and background ranges contribute; words, annotations, and range validity do not affect the result.
+	 */
+	[[nodiscard]] std::optional<common::TimeRange> getLineTime(const Line& line) noexcept;
+
+	/**
 	 * Uses explicit whole-line text even when empty, otherwise joins source words.
 	 */
 	[[nodiscard]] std::string getLineContentText(const LineContent& content);

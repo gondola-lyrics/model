@@ -116,7 +116,7 @@ export type LineBackground = {
    */
   id: string
   /**
-   * The range contains every timed word and may start before the parent line, but cannot end after it.
+   * The range contains every timed word in this background and is independent of the parent line's range.
    * A missing end may be completed according to the source format's timing policy.
    */
   time?: TimeRange | undefined
@@ -163,7 +163,8 @@ export type Line = {
    */
   type: LineType
   /**
-   * The range contains every timed word and may extend beyond the word boundaries.
+   * The range contains every timed word in the main content and may extend beyond its word boundaries.
+   * Attached backgrounds retain independent ranges and do not change these bounds.
    * A missing end may be completed according to the source format's timing policy.
    */
   time?: TimeRange | undefined

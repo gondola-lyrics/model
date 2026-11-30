@@ -138,7 +138,7 @@ public data class LineBackground(
      */
     val id: String = "",
     /**
-     * The range contains every timed word and may start before the parent line, but cannot end after it.
+     * The range contains every timed word in this background and is independent of the parent line's range.
      */
     val time: TimeRange? = null,
     /**
@@ -184,7 +184,8 @@ public data class Line(
      */
     val type: LineType = LineType.LINE_TYPE_UNSPECIFIED,
     /**
-     * The range contains every timed word and may extend beyond the word boundaries.
+     * The range contains every timed word in the main content and may extend beyond its word boundaries.
+     * Attached backgrounds retain independent ranges and do not change these bounds.
      */
     val time: TimeRange? = null,
     /**

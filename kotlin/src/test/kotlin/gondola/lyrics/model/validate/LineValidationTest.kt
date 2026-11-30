@@ -7,11 +7,14 @@ import gondola.lyrics.model.common.TimingLevel
 import gondola.lyrics.model.common.makeTimeRange
 import gondola.lyrics.model.document.makeDocumentLineBackground
 import gondola.lyrics.model.document.makeDocumentLineContentText
+import gondola.lyrics.model.document.makeDocumentLineContentWords
 import gondola.lyrics.model.document.makeDocumentLineInstrumental
 import gondola.lyrics.model.document.makeDocumentLineNormal
+import gondola.lyrics.model.document.makeDocumentWordNormal
 import gondola.lyrics.model.document.validateDocumentLine
 import gondola.lyrics.model.enriched.makeEnrichedLineBackground
 import gondola.lyrics.model.enriched.makeEnrichedLineContentText
+import gondola.lyrics.model.enriched.makeEnrichedLineContentWords
 import gondola.lyrics.model.enriched.makeEnrichedLineInstrumental
 import gondola.lyrics.model.enriched.makeEnrichedLineNormal
 import gondola.lyrics.model.enriched.makeEnrichedWordNormal
@@ -22,6 +25,48 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class LineValidationTest {
+    @Test
+    fun allowsIndependentBackgroundRangesWhileKeepingTheirWordBounds() {
+        val time = makeTimeRange(start = 1000, end = 2000)
+        for (backgroundTime in listOf(
+            makeTimeRange(start = 500, end = 750),
+            makeTimeRange(start = 500, end = 2500),
+            makeTimeRange(start = 3000, end = 4000),
+            makeTimeRange(start = 3000),
+        )) {
+            for (outside in listOf(false, true)) {
+                val wordTime = if (outside) backgroundTime.copy(start = backgroundTime.start - 1) else backgroundTime
+                val document = makeDocumentLineNormal(
+                    time = time,
+                    content = makeDocumentLineContentWords(listOf(makeDocumentWordNormal(text = "lead", time = time))),
+                    backgrounds = listOf(
+                        makeDocumentLineBackground(
+                            time = backgroundTime,
+                            content = makeDocumentLineContentWords(listOf(makeDocumentWordNormal(text = "back", time = wordTime))),
+                        ),
+                    ),
+                )
+                val enriched = makeEnrichedLineNormal(
+                    time = time,
+                    content = makeEnrichedLineContentWords(listOf(makeEnrichedWordNormal(text = "lead", time = time))),
+                    backgrounds = listOf(
+                        makeEnrichedLineBackground(
+                            time = backgroundTime,
+                            content = makeEnrichedLineContentWords(listOf(makeEnrichedWordNormal(text = "back", time = wordTime))),
+                        ),
+                    ),
+                )
+                val expected = if (outside) {
+                    listOf("line.backgrounds[0].content.words[0].time" to "line.word.time.uncovered")
+                } else {
+                    emptyList()
+                }
+                assertEquals(expected, validateDocumentLine(document, "line", TimingLevel.TIMING_LEVEL_WORD).asPairs())
+                assertEquals(expected, validateEnrichedLine(enriched, "line", TimingLevel.TIMING_LEVEL_WORD).asPairs())
+            }
+        }
+    }
+
     @Test
     fun validatesAlignmentOnlyWhenExplicitlySetOnInstrumentalLines() {
         val unexpected = listOf("line.alignment" to "line.alignment.unexpected")

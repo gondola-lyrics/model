@@ -46,7 +46,6 @@ import {
   findDuplicateIndices,
   findUnorderedStartTimeIndices,
   getAnnotationVariantKey,
-  getComparableTimeRangeEnd,
   isTimeRangeOrdered,
   isTimeRangeUncovered,
   isUnresolved,
@@ -102,6 +101,29 @@ export const validateDocumentLineContent = (
  */
 export const getDocumentLineContentText = (content: LineContent | undefined): string => {
   return content?.text ?? getDocumentWordsText(content?.words ?? [])
+}
+
+/**
+ * Returns a new range spanning the line and its backgrounds without changing their stored ranges or order.
+ *
+ * Missing ranges are ignored; no ranges yields undefined, and any unknown end leaves the result open.
+ * Bounds are aggregated without validation or inference from words and annotations.
+ */
+export const getDocumentLineTime = (line: Line): TimeRange | undefined => {
+  let time: TimeRange | undefined
+  for (const item of [line, ...line.backgrounds]) {
+    const range = item.time
+    if (range === undefined) {
+      continue
+    }
+    if (time === undefined) {
+      time = { ...range }
+      continue
+    }
+    time.start = Math.min(time.start, range.start)
+    time.end = time.end === undefined || range.end === undefined ? undefined : Math.max(time.end, range.end)
+  }
+  return time
 }
 
 /**
@@ -511,14 +533,6 @@ export const validateDocumentLine = (line: Line, path = '', timing = TimingLevel
     })
     line.backgrounds.forEach((background, i) => {
       const backgroundPath = childPath(path, `backgrounds[${i}]`)
-      // The parent's end covers a background line, while its start may precede the parent's; a range reported for its own numbers or order never joins this comparison.
-      if (
-        isTimeRangeOrdered(line.time) &&
-        isTimeRangeOrdered(background.time) &&
-        getComparableTimeRangeEnd(background.time) > getComparableTimeRangeEnd(line.time)
-      ) {
-        diagnostics.push({ path: childPath(backgroundPath, 'time'), code: DiagnosticCode.LineBackgroundsTimeUncovered })
-      }
       diagnostics.push(...validateDocumentLineBackground(background, backgroundPath, timing))
     })
   }
@@ -534,7 +548,7 @@ export const validateDocumentLine = (line: Line, path = '', timing = TimingLevel
 /**
  * Checks background content, timing, languages, annotations, and extension keys.
  *
- * Parent containment and references are checked by the enclosing line and lyric.
+ * Background order and agent references are checked by the enclosing line and lyric.
  * Paths are relative to this background unless its location is supplied.
  */
 export const validateDocumentLineBackground = (background: LineBackground, path = '', timing = TimingLevel.UNSPECIFIED): Diagnostic[] => {

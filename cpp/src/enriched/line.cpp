@@ -183,6 +183,26 @@ namespace gondola::lyrics::model::enriched {
 		return {std::move(id), time, std::move(agentIds), std::move(languages), std::move(content), std::move(annotation), alignment, std::move(extra)};
 	}
 
+	std::optional<TimeRange> getLineTime(const Line& line) noexcept {
+		auto time = line.time;
+		for (const auto& background : line.backgrounds) {
+			if (!background.time) {
+				continue;
+			}
+			if (!time) {
+				time = background.time;
+				continue;
+			}
+			time->start = std::min(time->start, background.time->start);
+			if (time->end && background.time->end) {
+				time->end = std::max(*time->end, *background.time->end);
+			} else {
+				time->end.reset();
+			}
+		}
+		return time;
+	}
+
 	std::string getLineContentText(const LineContent& content) {
 		return content.text ? *content.text : getWordsText(content.words);
 	}
@@ -443,10 +463,6 @@ namespace gondola::lyrics::model::enriched {
 		for (std::size_t index = 0; index < line.backgrounds.size(); ++index) {
 			const auto& background     = line.backgrounds[index];
 			const auto  backgroundPath = utils::indexedPath(path, "backgrounds", index);
-			// A background may begin before the owning line, so only the ends constrain each other.
-			if (utils::isTimeOrdered(line.time) && utils::isTimeOrdered(background.time) && utils::comparableEnd(*background.time) > utils::comparableEnd(*line.time)) {
-				diagnostics.push_back({utils::childPath(backgroundPath, "time"), DiagnosticCode::kLineBackgroundsTimeUncovered});
-			}
 			utils::appendDiagnostics(diagnostics, validateLineBackground(background, backgroundPath, timing));
 		}
 		return diagnostics;

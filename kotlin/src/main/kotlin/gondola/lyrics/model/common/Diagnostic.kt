@@ -63,6 +63,8 @@ enum class DiagnosticCode(val value: String) {
     LineAnnotationRomanTimeUncovered("line.annotation.roman.time.uncovered"),
     LineAnnotationTranslationsLanguageDuplicate("line.annotation.translations.language.duplicate"),
     LineBackgroundsUnexpected("line.backgrounds.unexpected"),
+
+    @Deprecated("Background ranges are independent of their parent line.")
     LineBackgroundsTimeUncovered("line.backgrounds.time.uncovered"),
     LineContentMissing("line.content.missing"),
     LineContentAmbiguous("line.content.ambiguous"),
