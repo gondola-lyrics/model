@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-set(GONDOLA_LYRICS_MODEL_VERSION "1.0.0")
+set(GONDOLA_LYRICS_MODEL_VERSION "1.1.0")
 
 project(gondola_lyrics_model
   VERSION "${GONDOLA_LYRICS_MODEL_VERSION}"
