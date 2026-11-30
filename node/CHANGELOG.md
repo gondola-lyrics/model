@@ -1,3 +1,18 @@
+## v2.1.0 (2026-11-30)
+
+> Proto Version: [2.1.0](https://github.com/gondola-lyrics/model/blob/proto/v2.1.0/proto/CHANGELOG.md)
+
+### Feature
+
+- decouple background timing from parent line ([3fa77be](https://github.com/gondola-lyrics/model/commit/3fa77be996befb68da30c5a22e3dba8b03f548a3))
+- add line extra field ([970e66e](https://github.com/gondola-lyrics/model/commit/970e66eeb91672f0b14c04f293d56446e86e27e1))
+- add line alignment field ([b71662d](https://github.com/gondola-lyrics/model/commit/b71662daf60c2368864309f1d3537e591a8012e0))
+
+### Fix
+
+- read only own properties in diagnostic paths ([8b29cb0](https://github.com/gondola-lyrics/model/commit/8b29cb0895dec778272e76882b413711ca44f1fc))
+- reject timing on plain text romanization ([7756c19](https://github.com/gondola-lyrics/model/commit/7756c19b644785186968afa28ada9d5e4923e40d))
+
 ## v2.0.1 (2026-11-25)
 
 > Proto Version: [2.0.0](https://github.com/gondola-lyrics/model/blob/proto/v2.0.0/proto/CHANGELOG.md)
