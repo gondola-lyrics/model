@@ -1,3 +1,16 @@
+## v2.1.0 (2026-11-30)
+
+### Feature
+
+- decouple background timing from parent line ([3fa77be](https://github.com/gondola-lyrics/model/commit/3fa77be996befb68da30c5a22e3dba8b03f548a3))
+- add line extra field ([970e66e](https://github.com/gondola-lyrics/model/commit/970e66eeb91672f0b14c04f293d56446e86e27e1))
+- add line alignment field ([b71662d](https://github.com/gondola-lyrics/model/commit/b71662daf60c2368864309f1d3537e591a8012e0))
+
+### Fix
+
+- reject timing on plain text romanization ([7756c19](https://github.com/gondola-lyrics/model/commit/7756c19b644785186968afa28ada9d5e4923e40d))
+- unify ascii-only case-insensitive matching ([0e4d215](https://github.com/gondola-lyrics/model/commit/0e4d2155a0115c8c79154383968a682f3c260097))
+
 ## v2.0.0 (2026-11-14)
 
 ### Feature
