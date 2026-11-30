@@ -10,7 +10,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 group = "io.github.gondola-lyrics"
 
-version = "2.0.1"
+version = "2.1.0"
 
 description = "Gondola lyrics data model for Kotlin and Java"
 
