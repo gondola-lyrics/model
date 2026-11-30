@@ -203,15 +203,20 @@ export const validateDocumentLineAnnotationRomanContent = (
 }
 
 /**
- * Checks the language, declared range, and required roman content independently of the original line.
+ * Checks the language and required roman content, permitting a declared range only for fragments.
  *
  * Paths are relative to this romanization unless its location is supplied.
  */
 export const validateDocumentLineAnnotationRoman = (roman: LineAnnotationRoman, path = ''): Diagnostic[] => {
-  const diagnostics = validateDocumentLineAnnotationRomanContent(roman.content, childPath(path, 'content'), roman.time)
+  const hasText = roman.content?.text !== undefined
+  const diagnostics = validateDocumentLineAnnotationRomanContent(roman.content, childPath(path, 'content'), hasText ? undefined : roman.time)
   diagnostics.push(...validateLanguageTag(roman.language, childPath(path, 'language')))
-  if (roman.time) {
-    diagnostics.push(...validateTimeRange(roman.time, childPath(path, 'time')))
+  if (roman.time !== undefined) {
+    if (hasText) {
+      diagnostics.push({ path: childPath(path, 'time'), code: DiagnosticCode.LineAnnotationRomanTimeUnexpected })
+    } else {
+      diagnostics.push(...validateTimeRange(roman.time, childPath(path, 'time')))
+    }
   }
   return diagnostics
 }
@@ -310,14 +315,15 @@ export const getDocumentLineAnnotationRomanText = (roman: LineAnnotationRoman): 
 }
 
 /**
- * Uses the romanization's declared time, falling back to the owning line or background.
+ * Whole-line text follows its owning line or background, ignoring any forbidden annotation time.
+ * Fragment content uses the annotation's declared time when present, otherwise the owner's time.
  */
 export const resolveDocumentLineAnnotationRomanTime = (roman: LineAnnotationRoman, line: { time?: TimeRange | undefined }): TimeRange | undefined => {
-  return roman.time ?? line.time
+  return roman.content?.text !== undefined ? line.time : (roman.time ?? line.time)
 }
 
 /**
- * Uses the entire token time, then the romanization's time, then the owning line's time.
+ * Uses the entire explicit token time, otherwise the romanization's effective time for its content form.
  */
 export const resolveDocumentLineAnnotationRomanTokenTime = (
   token: TextToken,

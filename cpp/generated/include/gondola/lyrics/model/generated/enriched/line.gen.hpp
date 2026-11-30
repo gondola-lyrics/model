@@ -49,8 +49,8 @@ namespace gondola::lyrics::model::enriched {
 		// The transliteration scheme ignores ASCII case; unset or empty means unspecified.
 		// Canonical spelling lowercases ASCII letters only; other characters are preserved and compared exactly.
 		std::optional<std::string> scheme;
-		// Unset time falls back to the line for whole-line text and untimed fragments; explicit fragment ranges remain independent of the line.
-		// An explicit annotation range may differ from the line and must contain every explicitly timed fragment.
+		// Whole-line text follows the owning line's time and cannot declare this range.
+		// Token content may declare an independent range that contains every explicitly timed fragment; untimed fragments fall back to it or the owning line.
 		std::optional<common::TimeRange> time;
 		// Romanization content is required.
 		std::optional<LineAnnotationRomanContent> content;

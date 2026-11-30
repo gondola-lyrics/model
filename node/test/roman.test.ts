@@ -130,10 +130,66 @@ describe('line roman content', () => {
       deepStrictEqual(model.tokenTime(tokens[1]!, { ...roman, time: romanTime }, line), romanTime)
       deepStrictEqual(model.tokenTime(tokens[2]!, { ...roman, time: romanTime }, line), { start: 2300 })
       deepStrictEqual(model.validateRoman(roman), [])
+      deepStrictEqual(model.validateRoman({ ...roman, time: makeTimeRange({ start: 900 }) }), [])
+      deepStrictEqual(model.time({ ...roman, time: makeTimeRange({ start: 900 }) }, line), { start: 900 })
+      deepStrictEqual(model.validateRoman(model.makeRoman({ time: romanTime, content: model.makeTokens([tokens[0]!]) })), [])
       deepStrictEqual(model.validateRoman({ ...roman, time: romanTime }), [
         { path: 'content.tokens[2].time', code: 'line.annotation.roman.time.uncovered' },
       ])
     }
+  })
+
+  it('rejects whole-line text timing without descending into the forbidden range', () => {
+    for (const model of models) {
+      const content = model.makeText('ni hao')
+      deepStrictEqual(model.validateRoman(model.makeRoman({ content })), [])
+      for (const time of [
+        { start: 500, end: 1500 },
+        { start: 0, end: 0 },
+        { start: -1, end: -2 },
+      ]) {
+        const roman = model.makeRoman({ content, time })
+        deepStrictEqual(model.validateRoman(roman, 'roman'), [{ path: 'roman.time', code: 'line.annotation.roman.time.unexpected' }])
+        deepStrictEqual(model.canonicalize(roman).time, time)
+      }
+      const ambiguous = model.makeRoman({
+        time: makeTimeRange({ start: 1000, end: 2000 }),
+        content: { ...model.makeTokens([makeTextToken({ text: 'ni', time: makeTimeRange({ start: 0, end: 500 }) })]), text: '' },
+      })
+      deepStrictEqual(model.validateRoman(ambiguous), [
+        { path: 'content', code: 'line.annotation.roman.content.ambiguous' },
+        { path: 'content.text', code: 'line.annotation.roman.content.text.empty' },
+        { path: 'time', code: 'line.annotation.roman.time.unexpected' },
+      ])
+    }
+  })
+
+  it('resolves whole-line text against its actual owner and locates nested forbidden times', () => {
+    const time = makeTimeRange({ start: 1000, end: 2000 })
+    const backgroundTime = makeTimeRange({ start: 3000, end: 4000 })
+    const romanTime = makeTimeRange({ start: 500, end: 4500 })
+    const roman = makeDocumentLineAnnotationRoman({ time: romanTime, content: makeDocumentLineAnnotationRomanContentText('ni') })
+    const annotation = makeDocumentLineAnnotation({ romans: [roman] })
+    const content = { words: [], text: 'vocal' }
+    const documentBackground = makeDocumentLineBackground({ time: backgroundTime, content, annotation })
+    const enrichedBackground = makeEnrichedLineBackground({ time: backgroundTime, content, annotation })
+    const document = makeDocumentLineNormal({ time, content, annotation, backgrounds: [documentBackground] })
+    const enriched = makeEnrichedLineNormal({ time, content, annotation, backgrounds: [enrichedBackground] })
+    for (const model of models) {
+      for (const owner of [document, enriched, documentBackground, enrichedBackground]) {
+        deepStrictEqual(model.time(roman, owner), owner.time)
+        deepStrictEqual(model.tokenTime(makeTextToken({ text: 'ni' }), roman, owner), owner.time)
+      }
+      deepStrictEqual(model.time(roman, {}), undefined)
+      deepStrictEqual(model.time({ ...roman, content: model.makeText('') }, document), time)
+      deepStrictEqual(model.tokenTime(makeTextToken({ text: 'ni', time: romanTime }), roman, document), romanTime)
+    }
+    const expected = [
+      { path: 'line.annotation.romans[0].time', code: 'line.annotation.roman.time.unexpected' },
+      { path: 'line.backgrounds[0].annotation.romans[0].time', code: 'line.annotation.roman.time.unexpected' },
+    ]
+    deepStrictEqual(validateDocumentLine(document, 'line', TimingLevel.LINE), expected)
+    deepStrictEqual(validateEnrichedLine(enriched, 'line', TimingLevel.LINE), expected)
   })
 
   it('copies timed content without merging, sorting, or trimming source fragments', () => {

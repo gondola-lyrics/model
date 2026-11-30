@@ -54,8 +54,8 @@ export type LineAnnotationRoman = {
    */
   scheme?: string | undefined
   /**
-   * Unset time falls back to the line for whole-line text and untimed fragments; explicit fragment ranges remain independent of the line.
-   * An explicit annotation range may differ from the line and must contain every explicitly timed fragment.
+   * Whole-line text follows the owning line's time and cannot declare this range.
+   * Token content may declare an independent range that contains every explicitly timed fragment; untimed fragments fall back to it or the owning line.
    */
   time?: TimeRange | undefined
   /**

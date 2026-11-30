@@ -67,6 +67,8 @@ namespace gondola::lyrics::model::common {
 			return "line.annotation.romans.duplicate";
 		case DiagnosticCode::kLineAnnotationRomanTimeUncovered:
 			return "line.annotation.roman.time.uncovered";
+		case DiagnosticCode::kLineAnnotationRomanTimeUnexpected:
+			return "line.annotation.roman.time.unexpected";
 		case DiagnosticCode::kLineAnnotationRomanTokenTextEmpty:
 			return "line.annotation.roman.token.text.empty";
 		case DiagnosticCode::kLineAnnotationTranslationsLanguageDuplicate:

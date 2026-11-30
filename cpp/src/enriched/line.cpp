@@ -243,10 +243,16 @@ namespace gondola::lyrics::model::enriched {
 	}
 
 	std::optional<TimeRange> resolveLineAnnotationRomanTime(const LineAnnotationRoman& roman, const Line& line) noexcept {
+		if (roman.content && roman.content->text.has_value()) {
+			return line.time;
+		}
 		return roman.time ? roman.time : line.time;
 	}
 
 	std::optional<TimeRange> resolveLineAnnotationRomanTime(const LineAnnotationRoman& roman, const LineBackground& line) noexcept {
+		if (roman.content && roman.content->text.has_value()) {
+			return line.time;
+		}
 		return roman.time ? roman.time : line.time;
 	}
 
@@ -346,9 +352,12 @@ namespace gondola::lyrics::model::enriched {
 	}
 
 	std::vector<Diagnostic> validateLineAnnotationRoman(const LineAnnotationRoman& roman, std::string_view path) {
-		auto diagnostics = validateLineAnnotationRomanContent(roman.content, utils::childPath(path, "content"), roman.time);
+		const bool hasText     = roman.content && roman.content->text.has_value();
+		auto       diagnostics = validateLineAnnotationRomanContent(roman.content, utils::childPath(path, "content"), hasText ? std::nullopt : roman.time);
 		utils::validateLanguage(roman.language, path, diagnostics);
-		if (roman.time) {
+		if (hasText && roman.time) {
+			diagnostics.push_back({utils::childPath(path, "time"), DiagnosticCode::kLineAnnotationRomanTimeUnexpected});
+		} else if (roman.time) {
 			utils::appendDiagnostics(diagnostics, common::validateTimeRange(*roman.time, utils::childPath(path, "time")));
 		}
 		return diagnostics;

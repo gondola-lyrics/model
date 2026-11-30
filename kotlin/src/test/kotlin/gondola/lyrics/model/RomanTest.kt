@@ -30,8 +30,10 @@ import gondola.lyrics.model.enriched.getEnrichedLineAnnotationRomanText
 import gondola.lyrics.model.enriched.makeEnrichedLineAnnotation
 import gondola.lyrics.model.enriched.makeEnrichedLineAnnotationRoman
 import gondola.lyrics.model.enriched.makeEnrichedLineAnnotationRomanContentText
+import gondola.lyrics.model.enriched.makeEnrichedLineBackground
 import gondola.lyrics.model.enriched.makeEnrichedLineContentText
 import gondola.lyrics.model.enriched.makeEnrichedLineNormal
+import gondola.lyrics.model.enriched.resolveEnrichedLineAnnotationRomanTime
 import gondola.lyrics.model.enriched.resolveEnrichedLineAnnotationRomanTokenTime
 import gondola.lyrics.model.enriched.validateEnrichedLine
 import gondola.lyrics.model.enriched.validateEnrichedLineAnnotationRoman
@@ -40,6 +42,53 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
 class RomanTest {
+    @Test
+    fun rejectsDeclaredTimeOnWholeLineTextAndUsesItsOwnerRange() {
+        val lineTime = TimeRange(start = 1000, end = 2000)
+        val backgroundTime = TimeRange(start = 3000, end = 4000)
+        for (time in listOf(TimeRange(start = 5000, end = 6000), TimeRange(), TimeRange(start = 2000, end = 1000), TimeRange(start = -1))) {
+            val documentRoman = makeDocumentLineAnnotationRoman(time = time, content = makeDocumentLineAnnotationRomanContentText("ni"))
+            val enrichedRoman = makeEnrichedLineAnnotationRoman(time = time, content = makeEnrichedLineAnnotationRomanContentText("ni"))
+            val expected = listOf("time" to "line.annotation.roman.time.unexpected")
+            assertEquals(expected, validateDocumentLineAnnotationRoman(documentRoman).map { it.path to it.code.value })
+            assertEquals(expected, validateEnrichedLineAnnotationRoman(enrichedRoman).map { it.path to it.code.value })
+            val documentBackground = makeDocumentLineBackground(
+                time = backgroundTime,
+                content = makeDocumentLineContentText("back"),
+                annotation = makeDocumentLineAnnotation(romans = listOf(documentRoman)),
+            )
+            val enrichedBackground = makeEnrichedLineBackground(
+                time = backgroundTime,
+                content = makeEnrichedLineContentText("back"),
+                annotation = makeEnrichedLineAnnotation(romans = listOf(enrichedRoman)),
+            )
+            val document = makeDocumentLineNormal(
+                time = lineTime,
+                content = makeDocumentLineContentText("lead"),
+                annotation = makeDocumentLineAnnotation(romans = listOf(documentRoman)),
+                backgrounds = listOf(documentBackground),
+            )
+            val enriched = makeEnrichedLineNormal(
+                time = lineTime,
+                content = makeEnrichedLineContentText("lead"),
+                annotation = makeEnrichedLineAnnotation(romans = listOf(enrichedRoman)),
+                backgrounds = listOf(enrichedBackground),
+            )
+            assertEquals(lineTime, resolveDocumentLineAnnotationRomanTime(documentRoman, document))
+            assertEquals(lineTime, resolveEnrichedLineAnnotationRomanTime(enrichedRoman, enriched))
+            assertEquals(backgroundTime, resolveDocumentLineAnnotationRomanTime(documentRoman, documentBackground))
+            assertEquals(backgroundTime, resolveEnrichedLineAnnotationRomanTime(enrichedRoman, enrichedBackground))
+            assertEquals(null, resolveDocumentLineAnnotationRomanTime(documentRoman, document.copy(time = null)))
+            assertEquals(null, resolveEnrichedLineAnnotationRomanTime(enrichedRoman, enriched.copy(time = null)))
+            val nested = listOf(
+                "line.annotation.romans[0].time" to "line.annotation.roman.time.unexpected",
+                "line.backgrounds[0].annotation.romans[0].time" to "line.annotation.roman.time.unexpected",
+            )
+            assertEquals(nested, validateDocumentLine(document, "line", TimingLevel.TIMING_LEVEL_LINE).map { it.path to it.code.value })
+            assertEquals(nested, validateEnrichedLine(enriched, "line", TimingLevel.TIMING_LEVEL_LINE).map { it.path to it.code.value })
+        }
+    }
+
     @Test
     fun checksExclusiveContentAndSourceTimingAnchorsInBothLayers() {
         val timed = TextToken(time = TimeRange(), text = "ni")
@@ -104,6 +153,9 @@ class RomanTest {
             listOf("content.tokens[2].time" to "line.annotation.roman.time.uncovered"),
             validateDocumentLineAnnotationRoman(declared).map { it.path to it.code.value },
         )
+        val open = declared.copy(time = TimeRange())
+        assertEquals(emptyList(), validateDocumentLineAnnotationRoman(open))
+        assertEquals(open.time, resolveDocumentLineAnnotationRomanTokenTime(tokens[1], open, line))
         assertEquals(emptyList(), validateDocumentLine(line, timing = TimingLevel.TIMING_LEVEL_LINE))
         assertEquals(
             emptyList(),
@@ -121,6 +173,9 @@ class RomanTest {
         )
         assertEquals("ni  hao", getEnrichedLineAnnotationRomanText(enrichedRoman))
         assertEquals(TimeRange(start = 2300), resolveEnrichedLineAnnotationRomanTokenTime(tokens[2], enrichedRoman, enrichedLine))
+        val enrichedOpen = enrichedRoman.copy(time = TimeRange())
+        assertEquals(emptyList(), validateEnrichedLineAnnotationRoman(enrichedOpen))
+        assertEquals(enrichedOpen.time, resolveEnrichedLineAnnotationRomanTokenTime(tokens[1], enrichedOpen, enrichedLine))
         assertEquals(emptyList(), validateEnrichedLine(enrichedLine, timing = TimingLevel.TIMING_LEVEL_LINE))
     }
 

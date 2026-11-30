@@ -40,6 +40,7 @@ namespace gondola::lyrics::model::common {
 		kLineAnnotationRomansConflict,
 		kLineAnnotationRomansDuplicate,
 		kLineAnnotationRomanTimeUncovered,
+		kLineAnnotationRomanTimeUnexpected,
 		kLineAnnotationRomanTokenTextEmpty,
 		kLineAnnotationTranslationsLanguageDuplicate,
 		kLineAnnotationUnexpected,

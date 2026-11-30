@@ -54,6 +54,7 @@ export enum DiagnosticCode {
   LineAnnotationRomanContentTextEmpty = 'line.annotation.roman.content.text.empty',
   LineAnnotationRomanContentTokensTimeMissing = 'line.annotation.roman.content.tokens.time.missing',
   LineAnnotationRomanTokenTextEmpty = 'line.annotation.roman.token.text.empty',
+  LineAnnotationRomanTimeUnexpected = 'line.annotation.roman.time.unexpected',
   LineAnnotationRomanTimeUncovered = 'line.annotation.roman.time.uncovered',
   LineAnnotationTranslationsLanguageDuplicate = 'line.annotation.translations.language.duplicate',
   LineBackgroundsUnexpected = 'line.backgrounds.unexpected',

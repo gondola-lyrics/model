@@ -155,21 +155,21 @@ namespace gondola::lyrics::model::enriched {
 	[[nodiscard]] std::string getLineAnnotationRomanText(const LineAnnotationRoman& roman);
 
 	/**
-	 * Uses the whole romanization range, falling back to the line only when the range is unset.
+	 * Whole-line text uses the line's range; token content uses its own range when present and otherwise the line's.
 	 *
-	 * Preserves an unknown end and returns nullopt when both ranges are unset; the selected range is not validated.
+	 * Preserves an unknown end and returns nullopt when the applicable range is unset; the selected range is not validated.
 	 */
 	[[nodiscard]] std::optional<common::TimeRange> resolveLineAnnotationRomanTime(const LineAnnotationRoman& roman, const Line& line) noexcept;
 
 	/**
-	 * Uses the whole romanization range, falling back to the background only when the range is unset.
+	 * Whole-line text uses the background's range; token content uses its own range when present and otherwise the background's.
 	 *
-	 * Preserves an unknown end and returns nullopt when both ranges are unset; the selected range is not validated.
+	 * Preserves an unknown end and returns nullopt when the applicable range is unset; the selected range is not validated.
 	 */
 	[[nodiscard]] std::optional<common::TimeRange> resolveLineAnnotationRomanTime(const LineAnnotationRoman& roman, const LineBackground& line) noexcept;
 
 	/**
-	 * Uses the first present whole range in token, romanization, then owning line order.
+	 * Uses the token's explicit range, otherwise the effective romanization range for the owning line.
 	 *
 	 * Preserves an unknown end and returns nullopt when all ranges are unset; the selected range is not validated.
 	 */
@@ -178,7 +178,7 @@ namespace gondola::lyrics::model::enriched {
 		const Line&                                                                                         line) noexcept;
 
 	/**
-	 * Uses the first present whole range in token, romanization, then background order.
+	 * Uses the token's explicit range, otherwise the effective romanization range for the background.
 	 *
 	 * Preserves an unknown end and returns nullopt when all ranges are unset; the selected range is not validated.
 	 */
@@ -209,7 +209,8 @@ namespace gondola::lyrics::model::enriched {
 		const std::optional<common::TimeRange>&                                                                                   time = std::nullopt);
 
 	/**
-	 * Checks romanization content, language, and declared timing independently of the original line.
+	 * Checks romanization content and language, rejecting an explicit range on whole-line text.
+	 * Token content may declare a range independently of the original line.
 	 */
 	[[nodiscard]] std::vector<common::Diagnostic> validateLineAnnotationRoman(const LineAnnotationRoman& roman, std::string_view path = {});
 

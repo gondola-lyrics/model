@@ -205,15 +205,21 @@ public fun validateDocumentLineAnnotationRomanContent(
 }
 
 /**
- * Checks the language, declared range, and required roman content independently of the original line.
+ * Checks roman content and language, allowing an independent range only for token content.
  *
  * Paths are relative to the romanization unless its location is supplied.
  */
 public fun validateDocumentLineAnnotationRoman(roman: LineAnnotationRoman, path: String = ""): List<Diagnostic> {
-    val diagnostics = validateDocumentLineAnnotationRomanContent(roman.content, childPath(path, "content"), roman.time).toMutableList()
+    val hasText = roman.content?.text != null
+    val time = if (hasText) null else roman.time
+    val diagnostics = validateDocumentLineAnnotationRomanContent(roman.content, childPath(path, "content"), time).toMutableList()
     diagnostics.addAll(validateLanguageTag(roman.language, childPath(path, "language")))
     if (roman.time != null) {
-        diagnostics.addAll(validateTimeRange(roman.time, childPath(path, "time")))
+        if (hasText) {
+            diagnostics.add(Diagnostic(childPath(path, "time"), DiagnosticCode.LineAnnotationRomanTimeUnexpected))
+        } else {
+            diagnostics.addAll(validateTimeRange(roman.time, childPath(path, "time")))
+        }
     }
     return diagnostics
 }
@@ -308,17 +314,17 @@ public fun getDocumentLineAnnotationRomanText(roman: LineAnnotationRoman): Strin
 }
 
 /**
- * Uses the romanization's declared time, falling back to the owning line.
+ * Whole-line text follows its owning line; token content may override that fallback with its declared range.
  */
 public fun resolveDocumentLineAnnotationRomanTime(roman: LineAnnotationRoman, line: Line): TimeRange? {
-    return roman.time ?: line.time
+    return if (roman.content?.text != null) line.time else roman.time ?: line.time
 }
 
 /**
- * Uses the romanization's declared time, falling back to the owning background.
+ * Whole-line text follows its owning background; token content may override that fallback with its declared range.
  */
 public fun resolveDocumentLineAnnotationRomanTime(roman: LineAnnotationRoman, line: LineBackground): TimeRange? {
-    return roman.time ?: line.time
+    return if (roman.content?.text != null) line.time else roman.time ?: line.time
 }
 
 /**

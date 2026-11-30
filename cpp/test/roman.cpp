@@ -34,6 +34,54 @@ namespace gondola::lyrics::model::test {
 		}
 
 		template <typename Line>
+		void wholeTextTimingFor() {
+			auto  line         = textLine<Line>("lead", common::makeTimeRange(1000, 3000));
+			auto& background   = line.backgrounds.emplace_back();
+			background.time    = common::makeTimeRange(500, 3500);
+			background.content = line.content;
+			line.annotation.emplace();
+			auto& roman                  = line.annotation->romans.emplace_back();
+			roman.content.emplace().text = "ni hao";
+			background.annotation        = line.annotation;
+			expectDiagnostics(validateLine(line, "line", common::TimingLevel::kLine), {});
+			for (const auto time : {common::TimeRange{}, common::TimeRange{900, 3500}, common::TimeRange{2000, 1000}}) {
+				roman.time            = time;
+				background.annotation = line.annotation;
+				expectDiagnostics(validateLine(line, "line", common::TimingLevel::kLine),
+					{
+						{"line.annotation.romans[0].time", "line.annotation.roman.time.unexpected"},
+						{"line.backgrounds[0].annotation.romans[0].time", "line.annotation.roman.time.unexpected"},
+					});
+				expectEqual(resolveLineAnnotationRomanTime(roman, line),
+					std::optional{common::makeTimeRange(1000, 3000)},
+					"Whole-line text must ignore its own declared range");
+				expectEqual(resolveLineAnnotationRomanTime(roman, background),
+					std::optional{common::makeTimeRange(500, 3500)},
+					"Background text must use the background's range");
+			}
+			const std::optional<common::TimeRange> ownerTimes[] = {common::TimeRange{1200, std::nullopt}, std::nullopt};
+			for (const auto& time : ownerTimes) {
+				line.time       = time;
+				background.time = time;
+				expectEqual(resolveLineAnnotationRomanTime(roman, line), time, "Whole-line text must follow open and absent owner ranges");
+				expectEqual(resolveLineAnnotationRomanTime(roman, background), time, "Background text must follow open and absent owner ranges");
+			}
+			expectEqual(canonicalizeLineAnnotationRoman(roman).time, roman.time, "Canonicalization must retain invalid source timing for validation");
+			roman.time            = common::makeTimeRange(1000, 2000);
+			roman.content->tokens = {common::makeTextToken(common::makeTimeRange(0, 9000), "ni hao")};
+			expectDiagnostics(validateLineAnnotationRoman(roman),
+				{
+					{"content", "line.annotation.roman.content.ambiguous"},
+					{"time", "line.annotation.roman.time.unexpected"},
+				});
+		}
+
+		void wholeTextTiming() {
+			wholeTextTimingFor<document::Line>();
+			wholeTextTimingFor<enriched::Line>();
+		}
+
+		template <typename Line>
 		void independentTimingFor() {
 			Line line;
 			line.time = common::makeTimeRange(1000, 3000);
@@ -58,6 +106,14 @@ namespace gondola::lyrics::model::test {
 			expectDiagnostics(validateLineAnnotationRoman(roman), {{"content.tokens[2].time", "line.annotation.roman.time.uncovered"}});
 			const auto canonical = canonicalizeLineAnnotationRoman(roman);
 			expectEqual(canonical.content->tokens, roman.content->tokens, "Canonicalization must not fill or merge fragment timing");
+			roman.time->end.reset();
+			expectDiagnostics(validateLineAnnotationRoman(roman), {});
+			expectEqual(resolveLineAnnotationRomanTokenTime(roman.content->tokens[1], roman, line), roman.time, "Untimed fragments inherit an open annotation range");
+			roman.time.reset();
+			line.time->end.reset();
+			expectEqual(resolveLineAnnotationRomanTokenTime(roman.content->tokens[1], roman, line),
+				line.time,
+				"Untimed fragments inherit an open owner range when no annotation range exists");
 		}
 
 		void independentTiming() {
@@ -158,6 +214,7 @@ namespace gondola::lyrics::model::test {
 	int romanTests() {
 		return runCases({
 			{"roman content requires one non-empty representation and timing anchor", exclusiveContent},
+			{"whole-line roman text follows owner timing and rejects its own range", wholeTextTiming},
 			{"roman timing stays independent and preserves unknown ends", independentTiming},
 			{"roman views preserve schemes and display spacing", derivedViews},
 			{"line and word roman variants cannot claim the same key", lineWordPlacement},

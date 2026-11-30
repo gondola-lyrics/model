@@ -61,6 +61,7 @@ enum class DiagnosticCode(val value: String) {
     LineAnnotationRomanContentTokensTimeMissing("line.annotation.roman.content.tokens.time.missing"),
     LineAnnotationRomanTokenTextEmpty("line.annotation.roman.token.text.empty"),
     LineAnnotationRomanTimeUncovered("line.annotation.roman.time.uncovered"),
+    LineAnnotationRomanTimeUnexpected("line.annotation.roman.time.unexpected"),
     LineAnnotationTranslationsLanguageDuplicate("line.annotation.translations.language.duplicate"),
     LineBackgroundsUnexpected("line.backgrounds.unexpected"),
 
