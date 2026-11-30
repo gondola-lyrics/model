@@ -187,6 +187,31 @@ describe('validate', () => {
     }
   })
 
+  it('resolves only own fields while retaining prototype-like extension keys', () => {
+    const keys = ['constructor', 'toString', '__proto__', 'hasOwnProperty']
+    const extra = Object.fromEntries(keys.map((key) => [key, `value:${key}`]))
+    for (const key of keys) {
+      deepStrictEqual(resolveDiagnosticPath({ extra: {} }, `extra.${key}`), undefined)
+      deepStrictEqual(resolveDiagnosticPath({ extra }, `extra.${key}`), `value:${key}`)
+    }
+    deepStrictEqual(resolveDiagnosticPath(Object.create({ extra }), 'extra.constructor'), undefined)
+    deepStrictEqual(resolveDiagnosticPath({ extra: Object.create(extra) }, 'extra.constructor'), undefined)
+  })
+
+  it('does not resolve inherited array entries through root or nested indexes', () => {
+    const items = [, { text: 'own' }]
+    Object.setPrototypeOf(items, Object.create(Array.prototype, { 0: { value: { text: 'inherited' } } }))
+    for (const [root, path] of [
+      [items, '[0]'],
+      [{ items }, 'items[0]'],
+    ] as const) {
+      deepStrictEqual(resolveDiagnosticPath(root, path), undefined)
+      deepStrictEqual(resolveDiagnosticPath(root, `${path}.text`), undefined)
+    }
+    deepStrictEqual(resolveDiagnosticPath(items, '[1].text'), 'own')
+    deepStrictEqual(resolveDiagnosticPath({ items }, 'items[1].text'), 'own')
+  })
+
   it('stops local checks at forbidden fields while retaining global line identities', () => {
     const time = makeTimeRange({ start: 0, end: 1000 })
     const space = {

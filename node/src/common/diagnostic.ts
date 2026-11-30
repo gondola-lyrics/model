@@ -110,6 +110,7 @@ export interface Diagnostic {
 /**
  * Resolves a diagnostic path against the node it was reported from, returning the value located there.
  * Field segments use `field` or `field[n]`; a root array may start with `[n]`.
+ * Only own fields and array entries are resolved; inherited properties are ignored.
  * It returns undefined when a segment names an unset field or runs past a list, so a diagnostic about an absent field yields undefined there.
  */
 export const resolveDiagnosticPath = (root: unknown, path: string): unknown => {
@@ -121,16 +122,22 @@ export const resolveDiagnosticPath = (root: unknown, path: string): unknown => {
   for (const [i, segment] of segments.entries()) {
     const rootIndex = i === 0 ? /^\[(\d+)\]$/.exec(segment) : null
     if (rootIndex !== null && rootIndex[0] === segment) {
-      node = Array.isArray(node) ? node[Number(rootIndex[1])] : undefined
+      const index = Number(rootIndex[1])
+      node = Array.isArray(node) && Object.hasOwn(node, index) ? node[index] : undefined
       continue
     }
     const match = /^([$A-Za-z_][$\w]*)(?:\[(\d+)\])?$/.exec(segment)
     if (match === null || match[0] !== segment || node === null || typeof node !== 'object') {
       return undefined
     }
-    node = (node as Record<string, unknown>)[match[1]!]
+    const field = match[1]!
+    if (!Object.hasOwn(node, field)) {
+      return undefined
+    }
+    node = (node as Record<string, unknown>)[field]
     if (match[2] !== undefined) {
-      node = Array.isArray(node) ? node[Number(match[2])] : undefined
+      const index = Number(match[2])
+      node = Array.isArray(node) && Object.hasOwn(node, index) ? node[index] : undefined
     }
   }
   return node
